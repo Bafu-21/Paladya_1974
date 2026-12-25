@@ -10,6 +10,7 @@ import {
 } from '../data/policies.js';
 import {
   NATION_DEFS,
+  NEG_META,
   PARTY_DEFS,
   PROVINCE_DEFS,
   STORY_ARC_DEFS,
@@ -24,6 +25,7 @@ import {
   FIREBASE_CONFIG,
   clamp,
   ensureStoryArcsState,
+  fmtNum,
   formatDate,
   getActiveAdvisor,
   getChatHistory,
@@ -36,11 +38,16 @@ import {
 import {
   calcBudgetBreakdown,
   calcPlayerMonthlyTechGrowth,
+  formatPowerEstimate,
   getActiveStoryArcsSummary,
   getMaxManpower,
+  getOverallApproval,
   getPendingRecruitTotal,
+  getPersonalStateSummary,
   getPlayerRegimeProfile,
   getPolicyDisplayValue,
+  getPolicyShortBadge,
+  getPresidentBioSummary,
   isNationAlive,
   pushEvent,
   queuePolicyEffect,

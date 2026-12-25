@@ -10,8 +10,10 @@ import {
 } from '../data/factions.js';
 import {
   MONTHS_SHORT,
+  PERF_CFG,
   addPromiseToLedger,
   clamp,
+  fmtDec,
   formatDate,
   saveState,
   state,

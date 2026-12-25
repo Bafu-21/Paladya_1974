@@ -5,29 +5,44 @@
 
 import {
   ECON_STYLE,
+  ESPIONAGE_UPGRADES,
   MAP_EDGES,
   NATION_DEFS,
   NEG_META,
-  PROVINCE_DEFS
+  PROVINCE_DEFS,
+  TREATY_LABELS
 } from '../data/factions.js';
 import {
   PERF_CFG,
+  clamp,
+  fmtDec,
   fmtNum,
+  formatDate,
   saveState,
   state,
   ui
 } from '../engine/state.js';
 import {
+  formatPowerEstimate,
   getMaxManpower,
   getPendingRecruitTotal,
   isActiveCapital,
   isNationAlive,
-  syncProvinceGarrisonsForNation
+  pushEvent,
+  syncProvinceGarrisonsForNation,
+  triggerGeopoliticalBacklash
 } from '../engine/simulation.js';
+import {
+  evaluateAITreatyEffects,
+  submitNegotiationOffer
+} from '../engine/ai-client.js';
 import {
   animTick,
   renderAll,
+  renderChat,
+  sfxAlert,
   sfxClick,
+  sfxVotePass,
   showToast
 } from '../main.js';
 

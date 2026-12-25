@@ -24,6 +24,7 @@ import {
   VOTER_DEFS
 } from '../data/factions.js';
 import {
+  MONTHS_SHORT,
   buildMinisterPriority,
   buildMinisterUltimatum,
   clamp,
@@ -38,7 +39,13 @@ import {
   ui
 } from './state.js';
 import {
-  parseJsonResponse
+  escapeHtml,
+  generateAICabinetDossiers,
+  generateAIDilemma,
+  generateAIPersonalEvent,
+  generateAIStoryDilemma,
+  parseJsonResponse,
+  requestLiveAI
 } from './ai-client.js';
 import {
   openCoalitionModal,
@@ -46,11 +53,16 @@ import {
 } from '../render/parliament.js';
 import {
   ensureCabinetCandidates,
+  openDilemmaModal,
+  openPersonalEventModal,
+  openReportModal,
   renderAll,
   sfxAlert,
   sfxClick,
+  sfxTurn,
   sfxVotePass,
   showToast,
+  updateBgReportPill,
   updateStoryDossiersBadges
 } from '../main.js';
 

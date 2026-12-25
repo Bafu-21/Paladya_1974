@@ -3,12 +3,13 @@
  * Kaynak: Tek-dosya HTML'den birebir taşındı.
  */
 
-import {
-  clamp
-} from '../engine/state.js';
-import {
-  getPolicyNormRatio
-} from '../engine/simulation.js';
+// Döngüsel ES modül bağımlılığını (TDZ) önlemek için saf yerel yardımcılar
+const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
+function getPolicyNormRatio(pDef, val) {
+  if (!pDef) return 0;
+  if (pDef.type === 'tier') return clamp(val / Math.max(1, (pDef.tiers.length - 1)), 0, 1);
+  return clamp((val - pDef.min) / Math.max(0.001, (pDef.max - pDef.min)), 0, 1);
+}
 
 export const SECTORS = [
   { id: 'tax',       name: 'Vergiler',        short: 'Vergi',    icon: '%',  color: '#0284c7' },

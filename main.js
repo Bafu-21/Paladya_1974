@@ -7,42 +7,120 @@
 import {
   CRISIS_DEFS,
   FACTOR_NODES,
+  FIN_EXP_PALETTE,
+  FIN_INC_PALETTE,
+  MAJOR_POLICIES,
   POLICY_DEFS,
   SECTORS
 } from './data/policies.js';
 import {
   ADVISOR_DEFS,
+  CABINET_PORTFOLIOS,
+  INTRO_CINEMATIC_VIDEO,
+  MINISTER_IDEOLOGIES,
+  NATION_DEFS,
+  ONBOARDING_STEPS,
+  PARTY_DEFS,
+  PROLOGUE_BG_IMAGES,
+  PROLOGUE_CHAPTERS,
   PROVINCE_DEFS,
+  SCREEN_DEPTH,
+  STORY_ARC_DEFS,
+  STORY_STAGE_LABELS,
   VOTER_DEFS
 } from './data/factions.js';
 import {
+  API_KEY_STORAGE,
+  DEFAULT_APPCHECK_DEBUG_TOKEN,
+  FB_PREFS_STORAGE,
+  FIREBASE_CONFIG,
+  PERF_CFG,
+  STORAGE_KEY,
+  addPromiseToLedger,
+  buildMinisterPriority,
   clamp,
+  createInitialCabinet,
+  createInitialState,
+  ensureOnboardingState,
+  ensureStoryArcsState,
   fmtDec,
   fmtNum,
   formatDate,
   formatPromiseMetric,
+  generateRandomMinister,
   getActiveAdvisor,
+  getChatHistory,
+  getCredibilityLabel,
+  getMinisterParabolicLeakProb,
+  getPolicyActionSpCost,
+  getPromiseMetricValue,
   isPolicyUnlocked,
-  state,
+  isPromiseSatisfied,
+  markOnboardingStep,
+  sanitizeLoadedState,
+  saveState,
   setState,
+  state,
   ui
 } from './engine/state.js';
 import {
+  advanceTurns,
+  applyCabinetOption,
+  applyDilemmaEffects,
+  applyStoryDilemmaResolution,
+  buildCompactWorldContext,
   buildPersonalEpilogueText,
+  calcBudgetBreakdown,
+  calcDetailedBudget,
   calcMonthlySPGain,
   calcPlayerMonthlyTechGrowth,
+  computePolicyProjectedImpacts,
+  ensureFinanceHistory,
   formatSigned,
+  getCurrentEraAct,
+  getMaxManpower,
   getOverallApproval,
+  getPendingRecruitTotal,
   getPlayerRegimeProfile,
+  getPolicyBudgetImpact,
   getPolicyDisplayValue,
+  getPolicyExternalImpacts,
+  getPolicyNormRatio,
   getPolicyShortBadge,
   getPopularityColor,
-  isNationAlive
+  getPresidentBioSummary,
+  isNationAlive,
+  pushEvent,
+  queuePolicyEffect,
+  syncProvinceGarrisonsForNation
 } from './engine/simulation.js';
 import {
+  aiRateGuard,
+  ensureAIOpeningMessage,
   ensureFirebaseAI,
-  escapeHtml
+  escapeHtml,
+  fbRuntime,
+  fetchAppCheckRestToken,
+  generateAICabinetDossiers,
+  parseJsonResponse,
+  processChatMessage,
+  requestLiveAI,
+  testFirebaseConnection
 } from './engine/ai-client.js';
+import {
+  drawRegionMap,
+  mapCam,
+  pointInPoly,
+  renderGeneralStaffBar,
+  renderMapRightPanel,
+  updateHeaderCountryBadge
+} from './render/map.js';
+import {
+  initParliament3D,
+  rebuildParliament3DSeats,
+  renderParliament3DFrame,
+  renderParliamentUI
+} from './render/parliament.js';
 
 export const _labelWidthCache = new Map();
 export let _lastVBoxTransform = '';
