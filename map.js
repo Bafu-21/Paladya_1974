@@ -11,7 +11,7 @@ import {
   NEG_META,
   PROVINCE_DEFS,
   TREATY_LABELS
-} from '../data/factions.js';
+} from './factions.js';
 import {
   PERF_CFG,
   clamp,
@@ -21,7 +21,7 @@ import {
   saveState,
   state,
   ui
-} from '../engine/state.js';
+} from './state.js';
 import {
   formatPowerEstimate,
   getMaxManpower,
@@ -31,11 +31,11 @@ import {
   pushEvent,
   syncProvinceGarrisonsForNation,
   triggerGeopoliticalBacklash
-} from '../engine/simulation.js';
+} from './simulation.js';
 import {
   evaluateAITreatyEffects,
   submitNegotiationOffer
-} from '../engine/ai-client.js';
+} from './ai-client.js';
 import {
   animTick,
   renderAll,
@@ -44,7 +44,7 @@ import {
   sfxClick,
   sfxVotePass,
   showToast
-} from '../main.js';
+} from './main.js';
 
 export const mapCam = { x: 0, y: 0, tx: 0, ty: 0, zoom: 1, tzoom: 1, dragging: false, moved: false, pointerId: null, lastX: 0, lastY: 0 };
 

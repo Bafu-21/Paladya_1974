@@ -10,7 +10,7 @@ import {
   FACTOR_NODES,
   MAJOR_POLICIES,
   POLICY_DEFS
-} from '../data/policies.js';
+} from './policies.js';
 import {
   ADVISOR_DEFS,
   CABINET_PORTFOLIOS,
@@ -22,13 +22,13 @@ import {
   PROVINCE_DEFS,
   STORY_ARC_DEFS,
   VOTER_DEFS
-} from '../data/factions.js';
+} from './factions.js';
 import {
   getPolicyNormRatio
 } from './simulation.js';
 import {
   renderOnboardingBriefing
-} from '../main.js';
+} from './main.js';
 
 'use strict';
 

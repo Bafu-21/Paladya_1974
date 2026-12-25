@@ -7,7 +7,7 @@
 import {
   CRISIS_DEFS,
   POLICY_DEFS
-} from '../data/policies.js';
+} from './policies.js';
 import {
   NATION_DEFS,
   NEG_META,
@@ -19,7 +19,7 @@ import {
   TREATY_LABELS,
   VALERYA_WORLD_LORE,
   VOTER_DEFS
-} from '../data/factions.js';
+} from './factions.js';
 import {
   DEFAULT_APPCHECK_DEBUG_TOKEN,
   FIREBASE_CONFIG,
@@ -60,13 +60,13 @@ import {
   escNeg,
   finalizeTreaty,
   renderNegotiationModal
-} from '../render/map.js';
+} from './map.js';
 import {
   renderAll,
   renderChat,
   renderPolicyLedger,
   showToast
-} from '../main.js';
+} from './main.js';
 
 export async function generateAIStoryDilemma(beat, turnLogs = []) {
   if (!beat || !STORY_ARC_DEFS[beat.arcId]) return null;

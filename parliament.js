@@ -4,10 +4,10 @@
 
 import {
   POLICY_DEFS
-} from '../data/policies.js';
+} from './policies.js';
 import {
   PARTY_DEFS
-} from '../data/factions.js';
+} from './factions.js';
 import {
   MONTHS_SHORT,
   PERF_CFG,
@@ -18,23 +18,23 @@ import {
   saveState,
   state,
   ui
-} from '../engine/state.js';
+} from './state.js';
 import {
   computePolicyProjectedImpacts,
   estimateBillVotes,
   getMonthsUntilElection,
   getPolicyBudgetImpact,
   getPolicyDisplayValue
-} from '../engine/simulation.js';
+} from './simulation.js';
 import {
   ensureAIOpeningMessage,
   escapeHtml
-} from '../engine/ai-client.js';
+} from './ai-client.js';
 import {
   renderAll,
   sfxClick,
   showToast
-} from '../main.js';
+} from './main.js';
 
 export function openCoalitionModal() {
   const pc = state.parliament?.pendingCoalition;

@@ -6,7 +6,7 @@
 
 import {
   transitionToScreen
-} from '../main.js';
+} from './main.js';
 
 export const SITUATIONS = [
   { id: 'sit_boom', label: 'Sanayi Patlaması', ang: -0.45, dist: 0.76, isBad: false, check: s => s.macro.gdpGrowth >= 4.2 }

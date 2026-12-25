@@ -11,7 +11,7 @@ import {
   POLICY_DEFS,
   SECTORS,
   polRatio
-} from '../data/policies.js';
+} from './policies.js';
 import {
   CABINET_PORTFOLIOS,
   NATION_DEFS,
@@ -22,7 +22,7 @@ import {
   STORY_STAGE_LABELS,
   VALERYA_WORLD_LORE,
   VOTER_DEFS
-} from '../data/factions.js';
+} from './factions.js';
 import {
   MONTHS_SHORT,
   buildMinisterPriority,
@@ -50,7 +50,7 @@ import {
 import {
   openCoalitionModal,
   rebuildParliament3DSeats
-} from '../render/parliament.js';
+} from './parliament.js';
 import {
   ensureCabinetCandidates,
   openDilemmaModal,
@@ -64,7 +64,7 @@ import {
   showToast,
   updateBgReportPill,
   updateStoryDossiersBadges
-} from '../main.js';
+} from './main.js';
 
 export function getActiveStoryArcsSummary() {
   ensureStoryArcsState(state);

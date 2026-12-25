@@ -12,7 +12,7 @@ import {
   MAJOR_POLICIES,
   POLICY_DEFS,
   SECTORS
-} from './data/policies.js';
+} from './policies.js';
 import {
   ADVISOR_DEFS,
   CABINET_PORTFOLIOS,
@@ -28,7 +28,7 @@ import {
   STORY_ARC_DEFS,
   STORY_STAGE_LABELS,
   VOTER_DEFS
-} from './data/factions.js';
+} from './factions.js';
 import {
   API_KEY_STORAGE,
   DEFAULT_APPCHECK_DEBUG_TOKEN,
@@ -62,7 +62,7 @@ import {
   setState,
   state,
   ui
-} from './engine/state.js';
+} from './state.js';
 import {
   advanceTurns,
   applyCabinetOption,
@@ -93,7 +93,7 @@ import {
   pushEvent,
   queuePolicyEffect,
   syncProvinceGarrisonsForNation
-} from './engine/simulation.js';
+} from './simulation.js';
 import {
   aiRateGuard,
   ensureAIOpeningMessage,
@@ -106,7 +106,7 @@ import {
   processChatMessage,
   requestLiveAI,
   testFirebaseConnection
-} from './engine/ai-client.js';
+} from './ai-client.js';
 import {
   drawRegionMap,
   mapCam,
@@ -114,13 +114,13 @@ import {
   renderGeneralStaffBar,
   renderMapRightPanel,
   updateHeaderCountryBadge
-} from './render/map.js';
+} from './map.js';
 import {
   initParliament3D,
   rebuildParliament3DSeats,
   renderParliament3DFrame,
   renderParliamentUI
-} from './render/parliament.js';
+} from './parliament.js';
 
 export const _labelWidthCache = new Map();
 export let _lastVBoxTransform = '';
