@@ -593,7 +593,7 @@ export const CRISIS_DEFS = [
       if (s.macro.energyCost > 56) add('Yüksek Enerji Maliyeti', (s.macro.energyCost - 56) * 1.45);
       if (s.macro.inflation > 10.5) add('Yüksek Enflasyon', (s.macro.inflation - 10.5) * 3.1);
       const sarm = s.world?.nations?.sarmatya;
-      const ostr = s.world?.nations?.ostrovya;
+      const ostr = s.world?.nations?.ostovya;
       if (sarm && (sarm.atWar || sarm.sanctionedPlayer || sarm.relation <= -40)) add('Sarmatya Petrol Gerilimi', 14);
       if (ostr && (ostr.atWar || ostr.sanctionedPlayer || ostr.relation <= -40)) add('Ostovya Gaz Gerilimi', 10);
       sub('Temiz Enerji & Sondaj', (polRatio(s, 'clean_energy') * 16 + polRatio(s, 'oil_drilling_sub') * 14));

@@ -376,7 +376,7 @@ export function createInitialState() {
     nations[n.id] = {
       id: n.id,
       relation: n.baseRelation, militaryPower: n.initMil, economyPower: n.initEcon, tech: n.initTech || 42,
-      treaties: n.id === 'alba' ? ['trade'] : [], atWar: false, sanctioned: false,
+      treaties: n.id === 'serona' ? ['trade'] : [], atWar: false, sanctioned: false,
       sanctionedPlayer: false, hadUltimatum: false,
       truceUntilTurn: 0, armsCooldownUntil: 0, homelandMobilized: false
     };
@@ -388,7 +388,7 @@ export function createInitialState() {
     const baseInd = pr.capital ? 82 : (pr.econ === 'Sanayi' ? 76 : (pr.econ === 'Enerji' || pr.econ === 'Liman' ? 62 : 44));
     provinces[pr.id] = {
       controller: pr.owner,
-      army: pr.owner === 'player' ? (pr.id === 'va_1' || pr.id === 'va_2' ? 14200 : 7600) : (pr.owner === 'ostrovya' ? 18500 : 9400),
+      army: pr.owner === 'player' ? (pr.id === 'pa_1' || pr.id === 'pa_2' ? 14200 : 7600) : (pr.owner === 'ostovya' ? 18500 : 9400),
       pop: Number((basePop + ((idx % 4) * 0.3)).toFixed(1)),
       ind: baseInd,
       fort: pr.capital ? 2 : (pr.mtn ? 1 : 0),
@@ -451,7 +451,7 @@ export function createInitialState() {
     world: {
       nations,
       provinces,
-      interRelations: { 'alba_vespia': 35, 'ostrovya_tarsia': -30, 'sarmatya_kaldor': 15, 'alba_ostrovya': -55 },
+      interRelations: { 'serona_mantro': 35, 'ostovya_cerpi': -30, 'sarmatya_kaldor': 15, 'serona_ostovya': -55 },
       threat: 0,
       coalition: [],
       pendingRecruits: [],
@@ -465,7 +465,7 @@ export function createInitialState() {
         { id: 'op1', name: 'Ajan Demir', specialty: 'Diplomasi & Sızma', assignedNation: null, status: 'idle', burnedUntilTurn: 0 },
         { id: 'op2', name: 'Ajan Selin', specialty: 'Ekonomik Sabotaj', assignedNation: null, status: 'idle', burnedUntilTurn: 0 }
       ],
-      networks: { ostrovya: 18, alba: 8, sarmatya: 0, tarsia: 14, vespia: 0, kaldor: 10 },
+      networks: { ostovya: 18, serona: 8, sarmatya: 0, cerpi: 14, mantro: 0, kaldor: 10 },
       activeOps: []
     },
     cabinetAgenda: {
@@ -525,9 +525,27 @@ export function createInitialState() {
 }
 export function initialOr(v, fb) { return typeof v === 'number' ? v : fb; }
 
+// Eski kayıtlardaki ülke ve bölge kimliklerini yeni adlara çevirir (yalnızca boşluksuz kimlik metinleri)
+const LEGACY_NATION_IDS = { ostrovya: 'ostovya', alba: 'serona', tarsia: 'cerpi', vespia: 'mantro' };
+const LEGACY_PROVINCE_PREFIXES = { va: 'pa', al: 'se', ta: 'ce', ve: 'ma' };
+function migrateLegacyIds(node) {
+  if (typeof node === 'string') {
+    if (!/^[\w:-]+$/.test(node)) return node;
+    return node
+      .replace(/(?<![A-Za-z])(ostrovya|alba|tarsia|vespia)(?![A-Za-z])/g, (_, id) => LEGACY_NATION_IDS[id])
+      .replace(/(?<![A-Za-z0-9])(va|al|ta|ve)_(\d)(?!\d)/g, (_, p, n) => `${LEGACY_PROVINCE_PREFIXES[p]}_${n}`);
+  }
+  if (Array.isArray(node)) return node.map(migrateLegacyIds);
+  if (node && typeof node === 'object') {
+    return Object.fromEntries(Object.entries(node).map(([k, v]) => [migrateLegacyIds(k), migrateLegacyIds(v)]));
+  }
+  return node;
+}
+
 export function sanitizeLoadedState(s) {
   const def = createInitialState();
   if (!s || !s.meta || !s.macro) return def;
+  s = migrateLegacyIds(s);
   if (typeof s.macro.environment !== 'number') s.macro.environment = 54;
   if (typeof s.macro.traffic !== 'number') s.macro.traffic = 46;
   if (typeof s.macro.mobilizedReserve !== 'number') s.macro.mobilizedReserve = 0;
@@ -735,7 +753,7 @@ export let ui = {
   chatOpen: false,
   chatChannel: 'advisor',
   advisorPickerOpen: false,
-  chatTargetNation: 'ostrovya',
+  chatTargetNation: 'ostovya',
   activeLobbyParty: null,
   activeTreatyNegotiation: null,
   openingInFlight: {},

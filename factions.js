@@ -50,11 +50,11 @@ export const PARTY_DEFS = [
    ========================================================================= */
 export const NATION_DEFS = {
   player: { id: 'player', name: 'PALADYA', fullName: 'Paladya Cumhuriyeti', color: '#c4862b', border: '#fcd34d', regime: 'Başkanlık Cumhuriyeti', desc: '7 Mart 1962\'de Palas Hanedanlığı\'ndan kopuşla kurulan, İç Deniz boğazlarının hakimi genç cumhuriyet.', labelPos: [452, 244] },
-  ostrovya: { id: 'ostrovya', name: 'OSTOVYA', fullName: 'Ostovya Halk Cumhuriyeti', color: '#9c2238', border: '#fb7185', regime: 'Sosyalist Tek Parti', leader: 'Genel Sekreter Volkov', desc: '1956\'da Serona ile geçici ittifak kurup Palas Krallığı\'nı yıkan sosyalist dev. Paladya\'nın ulusal meşruiyetini hâlâ sorguluyor.', baseRelation: -24, initMil: 84250, initEcon: 68420, initTech: 48, techRate: 0.22, labelPos: [455, 66] },
-  alba: { id: 'alba', name: 'SERONA', fullName: 'Serona Federasyonu', color: '#236896', border: '#7dd3fc', regime: 'Federal Demokrasi', leader: 'Şansölye Brandt', desc: '1956 ittifakının zengin ticaret gücü; 1962 barışında kurtarılamayan batı Paladya topraklarını hâlâ elinde tutuyor.', baseRelation: 28, initMil: 61480, initEcon: 112850, initTech: 54, techRate: 0.28, labelPos: [135, 250] },
+  ostovya: { id: 'ostovya', name: 'OSTOVYA', fullName: 'Ostovya Halk Cumhuriyeti', color: '#9c2238', border: '#fb7185', regime: 'Sosyalist Tek Parti', leader: 'Genel Sekreter Volkov', desc: '1956\'da Serona ile geçici ittifak kurup Palas Krallığı\'nı yıkan sosyalist dev. Paladya\'nın ulusal meşruiyetini hâlâ sorguluyor.', baseRelation: -24, initMil: 84250, initEcon: 68420, initTech: 48, techRate: 0.22, labelPos: [455, 66] },
+  serona: { id: 'serona', name: 'SERONA', fullName: 'Serona Federasyonu', color: '#236896', border: '#7dd3fc', regime: 'Federal Demokrasi', leader: 'Şansölye Brandt', desc: '1956 ittifakının zengin ticaret gücü; 1962 barışında kurtarılamayan batı Paladya topraklarını hâlâ elinde tutuyor.', baseRelation: 28, initMil: 61480, initEcon: 112850, initTech: 54, techRate: 0.28, labelPos: [135, 250] },
   sarmatya: { id: 'sarmatya', name: 'SARMATYA', fullName: 'Sarmatya Krallığı', color: '#257554', border: '#6ee7b7', regime: 'Enerji Monarşisi', leader: 'Kral III. Malik', desc: 'Petrol zengini, ideoloji değil çıkar odaklı güney komşusu.', baseRelation: 18, initMil: 47620, initEcon: 94180, initTech: 41, techRate: 0.17, labelPos: [430, 508] },
-  tarsia: { id: 'tarsia', name: 'CERPİ', fullName: 'Cerpi Cumhuriyeti', color: '#69459c', border: '#c4b5fd', regime: 'Parlamenter', leader: 'Başbakan Kovač', desc: 'Paladların kadim göç yurdu sayılan, Ostovya ile Paladya arasına sıkışmış kırılgan komşu cumhuriyet.', baseRelation: 26, initMil: 21340, initEcon: 29450, initTech: 38, techRate: 0.15, labelPos: [685, 205] },
-  vespia: { id: 'vespia', name: 'MANTRO', fullName: 'Mantro Deniz Cumhuriyeti', color: '#1a7a74', border: '#5eead4', regime: 'Deniz Cumhuriyeti', leader: 'Başkan Moretti', desc: 'Güçlü donanmaya sahip deniz aşırı rakip; 1962\'de sürgün edilen Palas Hanedanı üyelerine ev sahipliği yapıyor.', baseRelation: -10, initMil: 52890, initEcon: 81640, initTech: 50, techRate: 0.24, labelPos: [674, 366] },
+  cerpi: { id: 'cerpi', name: 'CERPİ', fullName: 'Cerpi Cumhuriyeti', color: '#69459c', border: '#c4b5fd', regime: 'Parlamenter', leader: 'Başbakan Kovač', desc: 'Paladların kadim göç yurdu sayılan, Ostovya ile Paladya arasına sıkışmış kırılgan komşu cumhuriyet.', baseRelation: 26, initMil: 21340, initEcon: 29450, initTech: 38, techRate: 0.15, labelPos: [685, 205] },
+  mantro: { id: 'mantro', name: 'MANTRO', fullName: 'Mantro Deniz Cumhuriyeti', color: '#1a7a74', border: '#5eead4', regime: 'Deniz Cumhuriyeti', leader: 'Başkan Moretti', desc: 'Güçlü donanmaya sahip deniz aşırı rakip; 1962\'de sürgün edilen Palas Hanedanı üyelerine ev sahipliği yapıyor.', baseRelation: -10, initMil: 52890, initEcon: 81640, initTech: 50, techRate: 0.24, labelPos: [674, 366] },
   kaldor: { id: 'kaldor', name: 'KALDOR', fullName: 'Kaldor Askeri Cuntası', color: '#a84d20', border: '#fdba74', regime: 'Askeri Cunta', leader: 'General Varga', desc: 'Ekonomisi zayıf ama ordusu şişkin, sınır gerilimi üreten güneydoğu komşusu.', baseRelation: -14, initMil: 56120, initEcon: 31290, initTech: 36, techRate: 0.13, labelPos: [822, 488] }
 };
 
@@ -82,32 +82,32 @@ export const MAP_VERTS = {
 
 export const PROVINCE_DEFS = [
   // SERONA (Western liberal maritime bloc along Batı Açıkları)
-  { id: 'al_1', name: 'Kuzey Serona', owner: 'alba', econ: 'Sanayi', mtn: true, verts: ['n0','n1','f1','f6','w1','w0'], adj: ['al_2','os_1','va_1'] },
-  { id: 'al_2', name: 'Solis Körfezi', owner: 'alba', econ: 'Başkent', capital: true, verts: ['w1','f6','s0','w3','w2'], adj: ['al_1','al_3','va_1','va_4'] },
-  { id: 'al_3', name: 'Güney Serona', owner: 'alba', econ: 'Tarım', verts: ['w3','s0','w5','w4'], adj: ['al_2','va_4','sa_1'] },
+  { id: 'se_1', name: 'Kuzey Serona', owner: 'serona', econ: 'Sanayi', mtn: true, verts: ['n0','n1','f1','f6','w1','w0'], adj: ['se_2','os_1','pa_1'] },
+  { id: 'se_2', name: 'Solis Körfezi', owner: 'serona', econ: 'Başkent', capital: true, verts: ['w1','f6','s0','w3','w2'], adj: ['se_1','se_3','pa_1','pa_4'] },
+  { id: 'se_3', name: 'Güney Serona', owner: 'serona', econ: 'Tarım', verts: ['w3','s0','w5','w4'], adj: ['se_2','pa_4','sa_1'] },
   // OSTOVYA (Northern continental energy & highland powerhouse)
-  { id: 'os_1', name: 'Kuzey Bozkırı', owner: 'ostrovya', econ: 'Enerji', verts: ['n1','n2','n3','f3','f2','f1'], adj: ['al_1','os_2','va_1','va_2'] },
-  { id: 'os_2', name: 'Volkovgrad', owner: 'ostrovya', econ: 'Başkent', capital: true, verts: ['n3','n4','f4','f3'], adj: ['os_1','os_3','va_2','ta_1'] },
-  { id: 'os_3', name: 'Doğu Gaz Havzası', owner: 'ostrovya', econ: 'Enerji', mtn: true, verts: ['n4','n5','n6','n7','f5','f4'], adj: ['os_2','ta_1','ta_2'] },
+  { id: 'os_1', name: 'Kuzey Bozkırı', owner: 'ostovya', econ: 'Enerji', verts: ['n1','n2','n3','f3','f2','f1'], adj: ['se_1','os_2','pa_1','pa_2'] },
+  { id: 'os_2', name: 'Volkovgrad', owner: 'ostovya', econ: 'Başkent', capital: true, verts: ['n3','n4','f4','f3'], adj: ['os_1','os_3','pa_2','ce_1'] },
+  { id: 'os_3', name: 'Doğu Gaz Havzası', owner: 'ostovya', econ: 'Enerji', mtn: true, verts: ['n4','n5','n6','n7','f5','f4'], adj: ['os_2','ce_1','ce_2'] },
   // PALADYA (Central strategic peninsula commanding Paladya Strait & Inner Sea)
-  { id: 'va_1', name: 'Kuzey Sınır', owner: 'player', econ: 'Maden', mtn: true, verts: ['f1','f2','f7','f6'], adj: ['al_1','al_2','os_1','va_2','va_4'] },
-  { id: 'va_2', name: 'Demir Ovası', owner: 'player', econ: 'Sanayi', verts: ['f2','f3','f8','f7'], adj: ['os_1','os_2','va_1','va_3','ta_1'] },
-  { id: 'va_3', name: 'Palas', owner: 'player', econ: 'Başkent', capital: true, verts: ['f7','f8','s4','s3','s2'], adj: ['va_2','va_4','va_5','va_6','ta_1'] },
-  { id: 'va_4', name: 'Boğazlar Kıyısı', owner: 'player', econ: 'Liman', verts: ['f6','f7','s2','s1','s0'], adj: ['al_2','al_3','va_1','va_3','va_5'] },
-  { id: 'va_5', name: 'Güney Tersanesi', owner: 'player', econ: 'Liman', verts: ['s1','s2','s3','c3','c2','c1'], adj: ['va_4','va_3','va_6','sa_1','sa_2','ve_1'] },
-  { id: 'va_6', name: 'Doğu Geçidi', owner: 'player', econ: 'Tarım', verts: ['f8','f9','s6','s5','s4'], adj: ['va_2','va_3','va_5','ta_1','ta_3','ve_1'] },
+  { id: 'pa_1', name: 'Kuzey Sınır', owner: 'player', econ: 'Maden', mtn: true, verts: ['f1','f2','f7','f6'], adj: ['se_1','se_2','os_1','pa_2','pa_4'] },
+  { id: 'pa_2', name: 'Demir Ovası', owner: 'player', econ: 'Sanayi', verts: ['f2','f3','f8','f7'], adj: ['os_1','os_2','pa_1','pa_3','ce_1'] },
+  { id: 'pa_3', name: 'Palas', owner: 'player', econ: 'Başkent', capital: true, verts: ['f7','f8','s4','s3','s2'], adj: ['pa_2','pa_4','pa_5','pa_6','ce_1'] },
+  { id: 'pa_4', name: 'Boğazlar Kıyısı', owner: 'player', econ: 'Liman', verts: ['f6','f7','s2','s1','s0'], adj: ['se_2','se_3','pa_1','pa_3','pa_5'] },
+  { id: 'pa_5', name: 'Güney Tersanesi', owner: 'player', econ: 'Liman', verts: ['s1','s2','s3','c3','c2','c1'], adj: ['pa_4','pa_3','pa_6','sa_1','sa_2','ma_1'] },
+  { id: 'pa_6', name: 'Doğu Geçidi', owner: 'player', econ: 'Tarım', verts: ['f8','f9','s6','s5','s4'], adj: ['pa_2','pa_3','pa_5','ce_1','ce_3','ma_1'] },
   // CERPİ (Northeast rugged buffer curving toward Eastern Inner Sea)
-  { id: 'ta_1', name: 'Batı Cerpi', owner: 'tarsia', econ: 'Tarım', verts: ['f3','f4','f9','f8'], adj: ['os_2','os_3','va_2','va_6','ta_2','ta_3'] },
-  { id: 'ta_2', name: 'Doğu Yaylası', owner: 'tarsia', econ: 'Maden', mtn: true, verts: ['f4','f5','n7','f11','f10','f9'], adj: ['os_3','ta_1','ta_3'] },
-  { id: 'ta_3', name: 'Cerpina', owner: 'tarsia', econ: 'Başkent', capital: true, verts: ['f9','f10','f11','e2','e1','e0','s6'], adj: ['va_6','ta_1','ta_2','ka_1','ve_1'] },
+  { id: 'ce_1', name: 'Batı Cerpi', owner: 'cerpi', econ: 'Tarım', verts: ['f3','f4','f9','f8'], adj: ['os_2','os_3','pa_2','pa_6','ce_2','ce_3'] },
+  { id: 'ce_2', name: 'Doğu Yaylası', owner: 'cerpi', econ: 'Maden', mtn: true, verts: ['f4','f5','n7','f11','f10','f9'], adj: ['os_3','ce_1','ce_3'] },
+  { id: 'ce_3', name: 'Cerpina', owner: 'cerpi', econ: 'Başkent', capital: true, verts: ['f9','f10','f11','e2','e1','e0','s6'], adj: ['pa_6','ce_1','ce_2','ka_1','ma_1'] },
   // MANTRO (Inner Sea Naval & Trade Island)
-  { id: 've_1', name: 'Mantro Adası', owner: 'vespia', econ: 'Başkent', capital: true, verts: ['i0','i1','i2','i3','i4','i5'], adj: ['va_5','va_6','ta_3','ka_1','sa_2'] },
+  { id: 'ma_1', name: 'Mantro Adası', owner: 'mantro', econ: 'Başkent', capital: true, verts: ['i0','i1','i2','i3','i4','i5'], adj: ['pa_5','pa_6','ce_3','ka_1','sa_2'] },
   // KALDOR (Southeast military junta along eastern Inner Sea coast)
-  { id: 'ka_1', name: 'Kaldor Sınır', owner: 'kaldor', econ: 'Maden', mtn: true, verts: ['e1','e2','e4','b12','b5','e3'], adj: ['ta_3','ka_2','ve_1','sa_2'] },
+  { id: 'ka_1', name: 'Kaldor Sınır', owner: 'kaldor', econ: 'Maden', mtn: true, verts: ['e1','e2','e4','b12','b5','e3'], adj: ['ce_3','ka_2','ma_1','sa_2'] },
   { id: 'ka_2', name: 'Varga Kalesi', owner: 'kaldor', econ: 'Başkent', capital: true, verts: ['b4','b5','b12','b11','b10','b9'], adj: ['ka_1','sa_2'] },
   // SARMATYA (Southern oil monarchy across the Inner Sea & Strait)
-  { id: 'sa_1', name: 'Batı Petrol Sahası', owner: 'sarmatya', econ: 'Enerji', verts: ['b0','b1','b2','b8','b7'], adj: ['al_3','va_5','sa_2'] },
-  { id: 'sa_2', name: 'Sarmatkent', owner: 'sarmatya', econ: 'Başkent', capital: true, verts: ['b2','b3','b4','b9','b8'], adj: ['va_5','sa_1','ka_1','ka_2','ve_1'] }
+  { id: 'sa_1', name: 'Batı Petrol Sahası', owner: 'sarmatya', econ: 'Enerji', verts: ['b0','b1','b2','b8','b7'], adj: ['se_3','pa_5','sa_2'] },
+  { id: 'sa_2', name: 'Sarmatkent', owner: 'sarmatya', econ: 'Başkent', capital: true, verts: ['b2','b3','b4','b9','b8'], adj: ['pa_5','sa_1','ka_1','ka_2','ma_1'] }
 ];
 
 // High-detail deterministic fractal coastline subdivision (4 levels -> zero straight ruler lines!)
@@ -322,7 +322,7 @@ export const STORY_ARC_DEFS = {
   }
 };
 
-export const VALERYA_WORLD_LORE = 'RESMİ TARİHÇE: Yüzyıllar önce Cerpi\'dan göç eden savaşçı topluluk Paladya\'da pek çok halkla kaynaştı. Palas Hanedanlığı 1950\'lerde kuzeyde Ostovya\'nın ideolojik sızması ve batıda Serona\'nın Boğaz imtiyazları arasında sıkışınca "kutsal egemenlik" gururuyla ve "asla birleşemezler" yanılgısıyla iki güce birden kafa tuttu. 1956 sonbaharında Ostovya–Serona geçici ittifakı 4,5 yıllık yıkıcı savaş açtı; yaşlı Palas Kralı ağır teslimiyet antlaşması imzalayınca halk isyan etti. Kral\'ın yeğeni ve 12. Kolordu Komutanı Tuğgeneral Demirhan hanedan içi kopuş başlatıp halk milisleri, kalan Palas sermayesi ve yerleşik inançlarla 1 yıllık bağımsızlık savaşı verdi; toprakların çoğu kurtarıldı ancak batıdaki bir kısım Serona\'da kaldı. 7 Mart 1962\'de Paladya kuruldu; Demirhan ve çekirdek ailesi hariç Palas Hanedanı Mantro\'ya sürgün edildi, Demirhan hanedan mal varlığını kendi isteğiyle hazineye devretti. Savaş komutanlarının bir kısmı siyasete atıldı, bir kısmı orduda kaldı (Genelkurmay Başkanı Orgeneral Kaya da 1961 komutanlarındandır). 1962 sonrası Ostovya ve Serona\'nın "Palad diye bir millet yok" baskısına karşı Demirhan köken araştırmaları fonladı; çoğu fiyasko olsa da sekülerlerin devlete bağlılığı güçlendi. Son raporun ilk kısmı (Cerpi kökleri doğrulandı) yayımlandı, ikinci kısmı (saf soy neredeyse kalmadı) devlet arşivinde GİZLİ EK olarak mühürlendi. Demirhan kişi merkezli toplum inşasına yönelince toplum 3 kimlik kampına bölündü: (1) Demirhan/yurttaşlık çizgisi (KRP), (2) Tanrı\'nın yeryüzündeki temsilcisi olma misyonu (Ahd-i Birlik / dindarlar), (3) Cerpi savaşçı soyu (MBC). Ocak 1974\'te 50\'li yaşlardaki Demirhan kalp krizinden zamansız öldü; yerine Palas döneminde eğitim almış, genç yaşta bürokraside hızla yükselmiş yeni lider geçti.';
+export const PALADYA_WORLD_LORE = 'RESMİ TARİHÇE: Yüzyıllar önce Cerpi\'dan göç eden savaşçı topluluk Paladya\'da pek çok halkla kaynaştı. Palas Hanedanlığı 1950\'lerde kuzeyde Ostovya\'nın ideolojik sızması ve batıda Serona\'nın Boğaz imtiyazları arasında sıkışınca "kutsal egemenlik" gururuyla ve "asla birleşemezler" yanılgısıyla iki güce birden kafa tuttu. 1956 sonbaharında Ostovya–Serona geçici ittifakı 4,5 yıllık yıkıcı savaş açtı; yaşlı Palas Kralı ağır teslimiyet antlaşması imzalayınca halk isyan etti. Kral\'ın yeğeni ve 12. Kolordu Komutanı Tuğgeneral Demirhan hanedan içi kopuş başlatıp halk milisleri, kalan Palas sermayesi ve yerleşik inançlarla 1 yıllık bağımsızlık savaşı verdi; toprakların çoğu kurtarıldı ancak batıdaki bir kısım Serona\'da kaldı. 7 Mart 1962\'de Paladya kuruldu; Demirhan ve çekirdek ailesi hariç Palas Hanedanı Mantro\'ya sürgün edildi, Demirhan hanedan mal varlığını kendi isteğiyle hazineye devretti. Savaş komutanlarının bir kısmı siyasete atıldı, bir kısmı orduda kaldı (Genelkurmay Başkanı Orgeneral Kaya da 1961 komutanlarındandır). 1962 sonrası Ostovya ve Serona\'nın "Palad diye bir millet yok" baskısına karşı Demirhan köken araştırmaları fonladı; çoğu fiyasko olsa da sekülerlerin devlete bağlılığı güçlendi. Son raporun ilk kısmı (Cerpi kökleri doğrulandı) yayımlandı, ikinci kısmı (saf soy neredeyse kalmadı) devlet arşivinde GİZLİ EK olarak mühürlendi. Demirhan kişi merkezli toplum inşasına yönelince toplum 3 kimlik kampına bölündü: (1) Demirhan/yurttaşlık çizgisi (KRP), (2) Tanrı\'nın yeryüzündeki temsilcisi olma misyonu (Ahd-i Birlik / dindarlar), (3) Cerpi savaşçı soyu (MBC). Ocak 1974\'te 50\'li yaşlardaki Demirhan kalp krizinden zamansız öldü; yerine Palas döneminde eğitim almış, genç yaşta bürokraside hızla yükselmiş yeni lider geçti.';
 
 export const INTRO_CINEMATIC_VIDEO = "https://cdn.jsdelivr.net/gh/Bafu-21/Paladya1974@main/paladya_1974_acilis_hafif.mp4";
 export const PROLOGUE_CHAPTERS = [
@@ -373,7 +373,7 @@ export const PROLOGUE_CHAPTERS = [
         label: 'Hukuk',
         title: 'Hukuk ve devlet yönetimi okudun',
         sub: 'Keyfi kararlara karşı yasa, adalet ve kurumsal düzeni savundun.',
-        effects: { legitimacy: 6, voters: { liberals: 5 }, nations: { alba: 4 } }
+        effects: { legitimacy: 6, voters: { liberals: 5 }, nations: { serona: 4 } }
       },
       {
         label: 'Tarih ve Diplomasi',
@@ -473,13 +473,13 @@ export const PROLOGUE_CHAPTERS = [
         label: 'Ekonomi ve Hazine',
         title: 'Devredilen varlıklarla fabrikalar, yollar ve bütçe düzeni kurdun',
         sub: 'Ekonomik krizlerde piyasaların ve orta sınıfın güvendiği isim oldun.',
-        effects: { treasury: 70, inflation: -0.6, nations: { alba: 4 } }
+        effects: { treasury: 70, inflation: -0.6, nations: { serona: 4 } }
       },
       {
         label: 'Dışişleri ve Diplomasi',
         title: 'Komşu ülkelerle ticaret ve sınır görüşmelerini yürüttün',
         sub: 'Komşu başkentlerde tanınan, masada sözü dinlenen bir diplomatsın.',
-        effects: { prestige: 5, nations: { alba: 4, tarsia: 5, sarmatya: 4, vespia: 4 } }
+        effects: { prestige: 5, nations: { serona: 4, cerpi: 5, sarmatya: 4, mantro: 4 } }
       },
       {
         label: 'İçişleri ve Devlet Sırları',
@@ -562,7 +562,7 @@ export const PROLOGUE_CHAPTERS = [
         title: '“Enflasyonu kırıp Paladya’yı yeniden üreten bir ülke yapacağız!”',
         sub: 'Piyasalarda ve dış dünyada güven dalgası doğar; yatırım morali yükselir.',
         oath: 'Ekonomik Kurtuluş Programı',
-        effects: { treasury: 110, inflation: -0.7, voters: { capitalists: 4, middle: 4 }, nations: { alba: 6 } }
+        effects: { treasury: 110, inflation: -0.7, voters: { capitalists: 4, middle: 4 }, nations: { serona: 6 } }
       },
       {
         label: 'Barış ve Sosyal Adalet',
@@ -576,7 +576,7 @@ export const PROLOGUE_CHAPTERS = [
         title: '“Hiçbir komşu Paladya’yı zayıf sanmasın; sınırlarımız güvendedir!”',
         sub: 'Ordu ve milliyetçiler arkanda kenetlenir; komşu ülkeler ise teyakkuza geçer.',
         oath: 'Ulusal Güvenlik ve Güçlü Ordu',
-        effects: { armyOrg: 5, voters: { patriots: 7 }, nations: { ostrovya: -6, kaldor: -6 } }
+        effects: { armyOrg: 5, voters: { patriots: 7 }, nations: { ostovya: -6, kaldor: -6 } }
       }
     ]
   }
@@ -599,12 +599,12 @@ export const PROLOGUE_BG_IMAGES = [
    GÖRSEL ÖN-YÜKLEME & BELLEK HAVUZU (VİDEO HARİÇ 14 GÖRSEL)
    ========================================================================= */
 export const NATION_MIL_DOCTRINE = {
-  ostrovya: 1.18, // heavily militarized socialist bloc
+  ostovya: 1.18, // heavily militarized socialist bloc
   kaldor:   1.55, // military junta (large army vs small economy)
-  vespia:   0.68, // naval republic
-  alba:     0.56, // rich democratic federation
+  mantro:   0.68, // naval republic
+  serona:     0.56, // rich democratic federation
   sarmatya: 0.52, // oil monarchy
-  tarsia:   0.72  // buffer republic
+  cerpi:   0.72  // buffer republic
 };
 
 export const ECON_STYLE = {

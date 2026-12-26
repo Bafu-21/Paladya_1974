@@ -17,7 +17,7 @@ import {
   STORY_STAGE_LABELS,
   TREATY_EFFECT_CAPS,
   TREATY_LABELS,
-  VALERYA_WORLD_LORE,
+  PALADYA_WORLD_LORE,
   VOTER_DEFS
 } from './factions.js';
 import {
@@ -101,7 +101,7 @@ Aşağıdaki CANLI oyun durumuna ve kesinleşmiş evren tarihçesine tam sadık 
 
 DOSYA: ${def.title} | AŞAMA: ${stageLbl} (${stageNum}/3) | TARİH: ${curDate}
 EVREN CANON ÖZETİ:
-${VALERYA_WORLD_LORE}
+${PALADYA_WORLD_LORE}
 CUMHURBAŞKANI BİYOGRAFİSİ:
 ${getPresidentBioSummary(false)}
 
@@ -129,9 +129,9 @@ KURALLAR:
 - HİÇBİR SEÇENEK BEDELSİZ OLMAMALI (her seçimin hem kazanımı hem riski/maliyeti olmalı).
 - Bağlantılı dosyalara gerçekçi çapraz gerilim etkisi ("crossHeat") ekleyebilirsin (ör. {"hanedan_golgesi": 12, "gizli_ek": -6}; aralık -10..20).
 - SADECE tek geçerli JSON döndür (markdown/ek açıklama yazma):
-{"icon":"${def.icon}","badge":"${def.badge} • ${stageLbl}","title":"Kısa çarpıcı başlık","desc":"3-4 cümle, 1974 devlet ciddiyetinde ve önceki kararlarla tutarlı sahne anlatımı","choices":[{"title":"Net seçenek başlığı","stance":"${def.stances[0].id}","stanceLabel":"${def.stances[0].label}","outcome":"2 cümle somut siyasi sonuç","effects":{"treasury":0,"stability":0,"legitimacy":0,"prestige":0,"voters":{"patriots":0},"nations":{"alba":0}},"crossHeat":{"hanedan_golgesi":0}}]}
+{"icon":"${def.icon}","badge":"${def.badge} • ${stageLbl}","title":"Kısa çarpıcı başlık","desc":"3-4 cümle, 1974 devlet ciddiyetinde ve önceki kararlarla tutarlı sahne anlatımı","choices":[{"title":"Net seçenek başlığı","stance":"${def.stances[0].id}","stanceLabel":"${def.stances[0].label}","outcome":"2 cümle somut siyasi sonuç","effects":{"treasury":0,"stability":0,"legitimacy":0,"prestige":0,"voters":{"patriots":0},"nations":{"serona":0}},"crossHeat":{"hanedan_golgesi":0}}]}
 Geçerli voter anahtarları: capitalists, socialists, liberals, conservatives, religious, patriots, poor, middle, wealthy, retired, youth, parents, environmentalists, motorists, commuters, unionists, selfEmployed, farmers, stateEmployees, minorities, drinkersSmokers.
-Geçerli nation anahtarları: ostrovya, alba, sarmatya, tarsia, vespia, kaldor.
+Geçerli nation anahtarları: ostovya, serona, sarmatya, cerpi, mantro, kaldor.
 Geçerli crossHeat anahtarları: demirhan_dosyasi, serona_kiyi, gizli_ek, hanedan_golgesi.
 Sınırlar: treasury -180..180, stability/legitimacy/prestige -10..10, voters -8..8, nations -14..14, crossHeat -10..20.`;
 
@@ -429,7 +429,7 @@ Aşağıdaki CANLI oyun durumuna ve son yaşanan olaylara doğrudan bağlı, ger
 - SADECE tek geçerli JSON döndür (başka metin/markdown yazma):
 {"icon":"tek emoji","badge":"2-3 kelimelik kategori","title":"Kısa çarpıcı başlık","desc":"2-3 cümle güncel olaylara bağlı ikilem açıklaması","choices":[{"title":"Seçenek başlığı","outcome":"Seçildiğinde yaşanacak 1 cümle somut sonuç","effects":{"treasury":0,"stability":0,"legitimacy":0,"prestige":0,"inflation":0,"unemployment":0,"gdpGrowth":0,"energyCost":0,"industry":0,"tech":0,"sp":0,"military":0,"armyOrg":0,"threat":0,"parliament":0,"voters":{},"nations":{}}}]}
 Geçerli voter anahtarları: capitalists, socialists, liberals, conservatives, religious, patriots, poor, middle, wealthy, retired, youth, parents, environmentalists, motorists, commuters, unionists, selfEmployed, farmers, stateEmployees, minorities.
-Geçerli nation anahtarları: ostrovya, alba, sarmatya, tarsia, vespia, kaldor.
+Geçerli nation anahtarları: ostovya, serona, sarmatya, cerpi, mantro, kaldor.
 Sınırlar: treasury -200..220, stability/legitimacy/prestige -10..10, inflation -2.2..2.2, unemployment -1.2..1.2, gdpGrowth -1.0..0.9, energyCost -9..9, tech -0.8..3.5, sp -4..4, voters -12..10, nations -20..16.
 
 CUMHURBAŞKANI BİYOGRAFİSİ & HİKAYE BAĞLAMI:
@@ -745,7 +745,7 @@ export async function processChatMessage(userText) {
   const useLive = ui.useFirebaseAI || Boolean(ui.geminiApiKey);
   const getSpeakerName = () => {
     if (ch === 'advisor') return getActiveAdvisor().name;
-    if (ch === 'diplomat') return (NATION_DEFS[ui.chatTargetNation] || NATION_DEFS.ostrovya).leader;
+    if (ch === 'diplomat') return (NATION_DEFS[ui.chatTargetNation] || NATION_DEFS.ostovya).leader;
     if (ch === 'lobby') return (PARTY_DEFS.find(x => x.id === ui.activeLobbyParty)?.rep) || 'Meclis Temsilcisi';
     if (ch === 'military') return 'Orgeneral Kaya';
     return '';
@@ -920,14 +920,14 @@ export async function processChatMessage(userText) {
       .join('\n');
     if (ef.openNegotiation && TREATY_LABELS[ef.openNegotiation] && !nSt.atWar && !nSt.treaties.includes(ef.openNegotiation)) {
       const oType = ef.openNegotiation;
-      if (oType !== 'energy' || ['ostrovya', 'sarmatya'].includes(targetId)) {
+      if (oType !== 'energy' || ['ostovya', 'sarmatya'].includes(targetId)) {
         ui.activeTreatyNegotiation = { nationId: targetId, treatyType: oType, label: TREATY_LABELS[oType] };
         addTag(`⚖ Pazarlık Açık: ${TREATY_LABELS[oType]}`);
       }
     }
     if (ef.signedTreaty && TREATY_LABELS[ef.signedTreaty] && !nSt.atWar) {
       const tType = ef.signedTreaty;
-      if (tType === 'energy' && !['ostrovya', 'sarmatya'].includes(targetId)) {
+      if (tType === 'energy' && !['ostovya', 'sarmatya'].includes(targetId)) {
         addTag('Enerji anlaşması sadece Ostovya/Sarmatya ile yapılır');
       } else if (!nSt.treaties.includes(tType)) {
         finalizeTreaty(targetId, tType, { agreedSummary: ef.agreedSummary || TREATY_LABELS[tType], transcript: recentDipTranscript });
@@ -1441,7 +1441,7 @@ export async function ensureAIOpeningMessage(ch, forceNew = false) {
     rolePrompt = `Sen Paladya Silahlı Kuvvetleri Genelkurmay Başkanı Orgeneral Kaya'sın; 1961 bağımsızlık mücadelesinde Tuğgeneral Demirhan ile omuz omuza savaşmış komutanlardan birisin. Cumhurbaşkanı karargâh hattını açtı.`;
   } else if (ch === 'diplomat') {
     chatArr = state.chats.diplomat;
-    const nDef = NATION_DEFS[ui.chatTargetNation] || NATION_DEFS.ostrovya;
+    const nDef = NATION_DEFS[ui.chatTargetNation] || NATION_DEFS.ostovya;
     key = `diplomat:${nDef.id}:${ui.activeTreatyNegotiation ? ui.activeTreatyNegotiation.treatyType : 'free'}`;
     speakerName = `${nDef.leader} (${nDef.name})`;
     const negTxt = ui.activeTreatyNegotiation ? `Masadaki gündem: ${ui.activeTreatyNegotiation.label}.` : 'Doğrudan diplomatik görüşme açıldı.';
@@ -1564,7 +1564,7 @@ export function buildCompactChatContext(channel) {
   const resProvs = PROVINCE_DEFS.filter(p => p.owner !== 'player' && state.world.provinces[p.id]?.controller === 'player' && (state.world.provinces[p.id]?.resistance || 0) > 10)
     .map(p => `${p.name}(%${Math.round(state.world.provinces[p.id].resistance)})`);
   const lines = [
-    VALERYA_WORLD_LORE,
+    PALADYA_WORLD_LORE,
     `Tarih:${formatDate(state.meta.year, state.meta.month)} | Net:${net >= 0 ? '+' : ''}${net}M$ | Hazine:${state.macro.treasury}M$ | GSYH:%${state.macro.gdpGrowth.toFixed(1)} | Enf:%${state.macro.inflation.toFixed(1)} | İşsizlik:%${state.macro.unemployment.toFixed(1)} | Destek:%${getOverallApproval()} | İstikrar:%${state.macro.stability} | Ordu:${fmtNum(state.macro.militaryPower)} | Uluslararası Tehdit:%${Math.round(state.world.threat || 0)}`,
     warLine
   ];
@@ -1602,7 +1602,7 @@ export function buildCompactChatContext(channel) {
     const tgCtx = calcPlayerMonthlyTechGrowth();
     lines.push(`Cumhurbaşkanı & Hikaye: ${getPresidentBioSummary(false)}`);
     lines.push(`Paladya Rejim Profili: ${rpCtx.authLabel} (Otoriterlik:${rpCtx.authScore}/100), ${rpCtx.econLabel}, Gümrük:%${Math.round(rpCtx.tariffLvl * 35)}, Paladya Teknoloji:${Math.round(state.macro.tech || 46)} (${tgCtx.total >= 0 ? '+' : ''}${tgCtx.total.toFixed(2)}/ay)`);
-    lines.push(`Muhatap ID:${ui.chatTargetNation} | ${nDef.fullName} (${nDef.leader}, ${nDef.regime}), İlişki:${nSt.relation}, Teknoloji:${Math.round(nSt.tech || 42)}, Savaş:${nSt.atWar ? 'EVET' : 'Hayır'}, Ambargo:${nSt.sanctioned ? 'EVET' : 'Hayır'}, Anlaşmalar:${nSt.treaties.join(',') || 'Yok'}, Enerji İhracatçısı:${['ostrovya','sarmatya'].includes(ui.chatTargetNation) ? 'EVET' : 'Hayır'}, ${neg}`);
+    lines.push(`Muhatap ID:${ui.chatTargetNation} | ${nDef.fullName} (${nDef.leader}, ${nDef.regime}), İlişki:${nSt.relation}, Teknoloji:${Math.round(nSt.tech || 42)}, Savaş:${nSt.atWar ? 'EVET' : 'Hayır'}, Ambargo:${nSt.sanctioned ? 'EVET' : 'Hayır'}, Anlaşmalar:${nSt.treaties.join(',') || 'Yok'}, Enerji İhracatçısı:${['ostovya','sarmatya'].includes(ui.chatTargetNation) ? 'EVET' : 'Hayır'}, ${neg}`);
   } else if (channel === 'advisor') {
     const neighbors = Object.entries(state.world.nations)
       .map(([id, n]) => `${NATION_DEFS[id].name}:${n.relation}${n.atWar ? '(SAVAŞ)' : ''}`).join(', ');
@@ -1663,7 +1663,7 @@ Kurallar: Başkanın emrine göre GERÇEKTEN HAREKETE GEÇ.
 Kurallar: relationDelta -15..15. Gerçekçi ve çıkarını kollayan bir devlet lideri gibi PAZARLIK YAP:
 - İLK TURDA HEMEN İMZALAMA: Başkan bir anlaşma önerdiğinde (ilişki >= 55 ve teklif aşırı cömert değilse) hemen onaylama; openNegotiation:"trade"|"energy"|"arms"|"nap"|"alliance"|"access" yaz, treatyAccepted:null ve signedTreaty:null bırak, ülkenin çıkarına göre somut karşı şart sun (peşin ödeme, gümrük/liman ayrıcalığı, siyasi/rakip tavizi vb.).
 - GERÇEK RET: İlişki düşükse, teklif tek taraflıysa veya Başkan karşı şartı reddedip hiç taviz vermiyorsa treatyAccepted:false ve negatif relationDelta ile masadan kalk.
-- İMZA: Ancak karşılıklı pazarlıkta somut uzlaşı sağlanınca treatyAccepted:true (veya serbest görüşmede signedTreaty:"...") doldur ve agreedSummary içine uzlaşılan şartları 1 cümle yaz (savaştayken imzalanmaz; energy sadece ostrovya/sarmatya).
+- İMZA: Ancak karşılıklı pazarlıkta somut uzlaşı sağlanınca treatyAccepted:true (veya serbest görüşmede signedTreaty:"...") doldur ve agreedSummary içine uzlaşılan şartları 1 cümle yaz (savaştayken imzalanmaz; energy sadece ostovya/sarmatya).
 - Anlaşma iptali için cancelTreaty:"trade"|...; ambargo koy/kaldır için setEmbargo:true|false.
 - Savaştayken barış/ateşkes kabul edilirse peaceAccepted:true; açık savaş ilanında declareWar:true.`
       : channel === 'advisor'

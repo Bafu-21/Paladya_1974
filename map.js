@@ -51,11 +51,11 @@ export const mapCam = { x: 0, y: 0, tx: 0, ty: 0, zoom: 1, tzoom: 1, dragging: f
 export function getCountryFlagSvg(nId, cls = 'w-7 h-5 rounded-sm shadow-sm shrink-0') {
   const flags = {
     player: `<svg viewBox="0 0 36 24" class="${cls}"><rect width="36" height="24" fill="#9b111e"/><path d="M6.2,13.2 Q18,23.2 29.8,13.2 Q18,18.4 6.2,13.2 Z" fill="#2563eb"/><polygon points="18,4.2 19.0,6.6 21.4,5.6 20.4,8.0 22.8,9.0 20.4,10.0 21.4,12.4 19.0,11.4 18,13.8 17.0,11.4 14.6,12.4 15.6,10.0 13.2,9.0 15.6,8.0 14.6,5.6 17.0,6.6" fill="#16a34a"/></svg>`,
-    ostrovya: `<svg viewBox="0 0 36 24" class="${cls}"><rect width="36" height="24" fill="#8f1d32"/><rect y="18" width="36" height="6" fill="#2b1219"/><polygon points="11,5 12.6,9.5 17.3,9.5 13.5,12.2 14.9,16.7 11,14 7.1,16.7 8.5,12.2 4.7,9.5 9.4,9.5" fill="#fbbf24" transform="scale(0.85) translate(1,1)"/></svg>`,
-    alba: `<svg viewBox="0 0 36 24" class="${cls}"><rect width="12" height="24" fill="#1d4ed8"/><rect x="12" width="12" height="24" fill="#f8fafc"/><rect x="24" width="12" height="24" fill="#0ea5e9"/><circle cx="18" cy="12" r="3.5" fill="#1e3a8a"/></svg>`,
+    ostovya: `<svg viewBox="0 0 36 24" class="${cls}"><rect width="36" height="24" fill="#8f1d32"/><rect y="18" width="36" height="6" fill="#2b1219"/><polygon points="11,5 12.6,9.5 17.3,9.5 13.5,12.2 14.9,16.7 11,14 7.1,16.7 8.5,12.2 4.7,9.5 9.4,9.5" fill="#fbbf24" transform="scale(0.85) translate(1,1)"/></svg>`,
+    serona: `<svg viewBox="0 0 36 24" class="${cls}"><rect width="12" height="24" fill="#1d4ed8"/><rect x="12" width="12" height="24" fill="#f8fafc"/><rect x="24" width="12" height="24" fill="#0ea5e9"/><circle cx="18" cy="12" r="3.5" fill="#1e3a8a"/></svg>`,
     sarmatya: `<svg viewBox="0 0 36 24" class="${cls}"><rect width="36" height="24" fill="#15803d"/><rect y="15" width="36" height="9" fill="#0f172a"/><circle cx="15" cy="9" r="4.5" fill="#facc15"/><circle cx="17" cy="9" r="3.6" fill="#15803d"/></svg>`,
-    tarsia: `<svg viewBox="0 0 36 24" class="${cls}"><rect width="36" height="8" fill="#6d28d9"/><rect y="8" width="36" height="8" fill="#f8fafc"/><rect y="16" width="36" height="8" fill="#312e81"/><polygon points="0,0 13,12 0,24" fill="#c084fc"/></svg>`,
-    vespia: `<svg viewBox="0 0 36 24" class="${cls}"><rect width="36" height="24" fill="#0f766e"/><rect y="10" width="36" height="4" fill="#f8fafc"/><rect x="11" width="4" height="24" fill="#f8fafc"/><circle cx="13" cy="12" r="3.2" fill="#f59e0b"/></svg>`,
+    cerpi: `<svg viewBox="0 0 36 24" class="${cls}"><rect width="36" height="8" fill="#6d28d9"/><rect y="8" width="36" height="8" fill="#f8fafc"/><rect y="16" width="36" height="8" fill="#312e81"/><polygon points="0,0 13,12 0,24" fill="#c084fc"/></svg>`,
+    mantro: `<svg viewBox="0 0 36 24" class="${cls}"><rect width="36" height="24" fill="#0f766e"/><rect y="10" width="36" height="4" fill="#f8fafc"/><rect x="11" width="4" height="24" fill="#f8fafc"/><circle cx="13" cy="12" r="3.2" fill="#f59e0b"/></svg>`,
     kaldor: `<svg viewBox="0 0 36 24" class="${cls}"><rect width="36" height="24" fill="#9a3412"/><polygon points="0,0 36,24 0,24" fill="#1c1917"/><polygon points="18,6 22,12 18,18 14,12" fill="#fdba74"/></svg>`
   };
   return flags[nId] || flags.player;
@@ -286,9 +286,9 @@ export function ensureMapCaches() {
       if (drawnRoads.has(k)) return;
       drawnRoads.add(k);
       const q = PROVINCE_DEFS.find(x => x.id === aid);
-      const isSeaCrossing = (a, b) => (a === 've_1' || b === 've_1') ||
-        ((a === 'va_5' || a === 'al_3') && (b === 'sa_1' || b === 'sa_2')) ||
-        ((b === 'va_5' || b === 'al_3') && (a === 'sa_1' || a === 'sa_2'));
+      const isSeaCrossing = (a, b) => (a === 'ma_1' || b === 'ma_1') ||
+        ((a === 'pa_5' || a === 'se_3') && (b === 'sa_1' || b === 'sa_2')) ||
+        ((b === 'pa_5' || b === 'se_3') && (a === 'sa_1' || a === 'sa_2'));
       if (!q || isSeaCrossing(p.id, q.id)) return;
       tctx.beginPath(); tctx.moveTo(p.cx, p.cy); tctx.lineTo(q.cx, q.cy); tctx.stroke();
     });
@@ -426,12 +426,12 @@ export function drawRegionMap() {
     ctx.lineDashOffset = dashOff;
     ctx.stroke();
   };
-  const osSt = state.world.nations.ostrovya;
+  const osSt = state.world.nations.ostovya;
   const saSt = state.world.nations.sarmatya;
-  const veSt = state.world.nations.vespia;
-  const alSt = state.world.nations.alba;
+  const veSt = state.world.nations.mantro;
+  const alSt = state.world.nations.serona;
   // Northern Gas Pipeline (Volkovgrad -> Paladya Industrial Heartland)
-  if (isNationAlive('ostrovya')) {
+  if (isNationAlive('ostovya')) {
     const osBlocked = osSt.atWar || osSt.sanction || osSt.relation <= -35;
     const osActive = osSt.trade || osSt.relation >= 25;
     drawCorridor([[535, 92], [468, 165], [408, 245]],
@@ -439,7 +439,7 @@ export function drawRegionMap() {
       osActive ? 2.1 : 1.4, [6, 5]);
   }
   // Paladya Strait Maritime Trade Route (Western Open Sea -> Strait -> Inner Sea -> Mantro)
-  if (isNationAlive('vespia') || isNationAlive('alba')) {
+  if (isNationAlive('mantro') || isNationAlive('serona')) {
     const straitHot = veSt?.atWar || alSt?.atWar || veSt?.sanction || alSt?.sanction;
     const straitRich = veSt?.trade || alSt?.trade || (veSt?.relation >= 20);
     drawCorridor([[142, 492], [294, 412], [506, 404], [612, 386]],
@@ -496,7 +496,7 @@ export function drawRegionMap() {
 
   // Diplomatic Arcs in Relations Mode (only for surviving nations)
   if (ui.mapMode === 'relations') {
-    const vaCap = PROVINCE_DEFS.find(p => p.id === 'va_3');
+    const vaCap = PROVINCE_DEFS.find(p => p.id === 'pa_3');
     Object.entries(state.world.nations).forEach(([nid, nSt]) => {
       if (!isNationAlive(nid)) return;
       const cap = PROVINCE_DEFS.find(p => state.world.provinces[p.id]?.controller === nid && p.capital)
@@ -1092,7 +1092,7 @@ export function applyNegotiationOutcome(m, outcome) {
     if (action === 'ultimatum') {
       st.hadUltimatum = true;
       pushEvent(date, `${def.fullName}, Paladya ültimatomunu reddetti!`);
-      const bold = nId === 'ostrovya' || nId === 'kaldor' || st.militaryPower >= state.macro.militaryPower * 0.90;
+      const bold = nId === 'ostovya' || nId === 'kaldor' || st.militaryPower >= state.macro.militaryPower * 0.90;
       if (isNationAlive(nId) && !st.atWar && bold && st.relation <= -40 && Math.random() < 0.30) {
         st.atWar = true; st.treaties = []; st.relation = -100;
         syncProvinceGarrisonsForNation('player', state.macro.militaryPower);
@@ -1315,7 +1315,7 @@ export function handleDiplomaticAction(nId, action) {
       saveState(); renderAll(); return;
     }
     if (st.atWar) { showToast('Savaş halindeyken önce Barış Konferansı açmalısın.', 'rose'); return; }
-    if (action === 'energy' && !['ostrovya', 'sarmatya'].includes(nId)) { showToast('Sadece Ostovya veya Sarmatya enerji ihraç eder.', 'sky'); return; }
+    if (action === 'energy' && !['ostovya', 'sarmatya'].includes(nId)) { showToast('Sadece Ostovya veya Sarmatya enerji ihraç eder.', 'sky'); return; }
     sfxClick();
     openNegotiationModal(nId, action);
     return;
@@ -1346,7 +1346,7 @@ export function handleDiplomaticAction(nId, action) {
 }
 
 export function renderEspionagePanel(container) {
-  const targetId = ui.selectedNationId === 'player' ? 'ostrovya' : ui.selectedNationId;
+  const targetId = ui.selectedNationId === 'player' ? 'ostovya' : ui.selectedNationId;
   const netPct = state.espionage.networks[targetId] || 0;
   const ciPct = Math.round(state.espionage.counterIntel ?? 42);
   const ciBanner = `

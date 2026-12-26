@@ -3705,7 +3705,7 @@ export function resolveCrisisCauseTarget(label) {
     'Hazine Açığı': { kind: 'finance', id: 'finance' },
     'Sarmatya Petrol Gerilimi': { kind: 'nation', id: 'sarmatya' },
     'Sarmatya Enerji Ticareti': { kind: 'nation', id: 'sarmatya' },
-    'Ostovya Gaz Gerilimi': { kind: 'nation', id: 'ostrovya' },
+    'Ostovya Gaz Gerilimi': { kind: 'nation', id: 'ostovya' },
     'Sendika Memnuniyetsizliği': { kind: 'voter', id: 'unionists' },
     'Yoksul Kesim Öfkesi': { kind: 'voter', id: 'poor' }
   };
@@ -4192,10 +4192,10 @@ export function renderFactorModal(card) {
       ${f.id === 'energyCost' ? (() => {
         const rp = getPlayerRegimeProfile();
         const sarm = state.world.nations.sarmatya;
-        const ostr = state.world.nations.ostrovya;
+        const ostr = state.world.nations.ostovya;
         const issues = [];
         if (sarm && isNationAlive('sarmatya') && (sarm.atWar || sarm.sanctionedPlayer || sarm.relation <= -45)) issues.push('Sarmatya Petrol Baskısı');
-        if (ostr && isNationAlive('ostrovya') && (ostr.atWar || ostr.sanctionedPlayer || ostr.relation <= -45)) issues.push('Ostovya Gaz Baskısı');
+        if (ostr && isNationAlive('ostovya') && (ostr.atWar || ostr.sanctionedPlayer || ostr.relation <= -45)) issues.push('Ostovya Gaz Baskısı');
         return `
           <div class="bg-amber-50/70 border border-amber-200 rounded-xl p-3 text-xs flex items-center justify-between gap-2">
             <div>
@@ -4424,7 +4424,7 @@ export function renderChat() {
     if (hdrTitle) hdrTitle.textContent = 'MECLİS KULİS ODASI';
     if (hdrSub) hdrSub.textContent = pDef ? `${pDef.rep} • ${pDef.name}` : 'Parti Temsilcileri Görüşmesi';
   } else if (ui.chatChannel === 'diplomat') {
-    const nDef = NATION_DEFS[ui.chatTargetNation] || NATION_DEFS.ostrovya;
+    const nDef = NATION_DEFS[ui.chatTargetNation] || NATION_DEFS.ostovya;
     if (hdrTitle) hdrTitle.textContent = 'DIŞİŞLERİ MÜZAKERE MASASI';
     if (hdrSub) hdrSub.textContent = `${nDef.leader} • ${nDef.fullName}`;
   } else if (ui.chatChannel === 'military') {

@@ -20,7 +20,7 @@ import {
   PROVINCE_DEFS,
   STORY_ARC_DEFS,
   STORY_STAGE_LABELS,
-  VALERYA_WORLD_LORE,
+  PALADYA_WORLD_LORE,
   VOTER_DEFS
 } from './factions.js';
 import {
@@ -97,8 +97,8 @@ export function computeStoryArcHeatDelta(arcId) {
     if (lowLoyaltyMin) delta += 3;
     if (state.meta.turn >= 2 && a.stage === 0) delta += 2;
   } else if (arcId === 'serona_kiyi') {
-    const ser = n.alba || {};
-    const ost = n.ostrovya || {};
+    const ser = n.serona || {};
+    const ost = n.ostovya || {};
     if ((ser.relation ?? 30) < 42) delta += 3;
     if (ser.sanctionedPlayer || ser.atWar) delta += 6;
     if ((ost.relation ?? -20) < -15) delta += 2;
@@ -108,10 +108,10 @@ export function computeStoryArcHeatDelta(arcId) {
     if (state.city?.pressStance === 'free') delta += 3;
     if ((p.mbc?.relation ?? 40) < 55) delta += 2;
     if ((m.legitimacy ?? 58) < 58) delta += 2;
-    if ((n.alba?.relation ?? 30) < 35 || (n.ostrovya?.relation ?? -20) < -25) delta += 2;
+    if ((n.serona?.relation ?? 30) < 35 || (n.ostovya?.relation ?? -20) < -25) delta += 2;
     if (state.meta.turn >= 4 && a.stage === 0) delta += 2;
   } else if (arcId === 'hanedan_golgesi') {
-    const man = n.vespia || {};
+    const man = n.mantro || {};
     if ((man.relation ?? 40) < 52) delta += 3;
     if ((m.stability ?? 56) < 56) delta += 3;
     if ((m.treasury ?? 680) < 460) delta += 2;
@@ -468,7 +468,7 @@ export function triggerGeopoliticalBacklash(targetId, kind, curDate, turnLogs = 
     Object.entries(state.world.nations).forEach(([nid, nSt]) => {
       if (nid === targetId || !isNationAlive(nid)) return;
       const near = targetAdjNations.has(nid);
-      const drop = (provoked ? 6 : 15) + (near ? 12 : 0) + (nid === 'alba' || nid === 'vespia' ? 6 : 0);
+      const drop = (provoked ? 6 : 15) + (near ? 12 : 0) + (nid === 'serona' || nid === 'mantro' ? 6 : 0);
       nSt.relation = clamp(nSt.relation - drop, -100, 100);
       if (nSt.relation < -15 && (nSt.treaties.includes('alliance') || nSt.treaties.includes('nap'))) {
         nSt.treaties = nSt.treaties.filter(t => t !== 'alliance' && t !== 'nap');
@@ -509,7 +509,7 @@ export function triggerGeopoliticalBacklash(targetId, kind, curDate, turnLogs = 
     const newCoalition = [];
     Object.entries(state.world.nations).forEach(([nid, nSt]) => {
       if (nid === targetId || !isNationAlive(nid)) return;
-      const drop = (nid === 'ostrovya' || nid === 'alba' || nid === 'vespia') ? 34 : 24;
+      const drop = (nid === 'ostovya' || nid === 'serona' || nid === 'mantro') ? 34 : 24;
       nSt.relation = clamp(nSt.relation - drop, -100, 100);
       if (nSt.relation <= -25) {
         nSt.treaties = nSt.treaties.filter(t => !['trade', 'energy', 'nap', 'alliance'].includes(t));
@@ -1289,9 +1289,9 @@ export function processSingleMonth(turnLogs) {
 
   // Proactive World: Neighbors act even if Paladya sits idle!
   if (state.meta.turn >= 3 && state.meta.turn % 6 === 0) {
-    const ostrN = state.world.nations.ostrovya;
-    const tarsN = state.world.nations.tarsia;
-    if (ostrN && tarsN && isNationAlive('ostrovya') && isNationAlive('tarsia') && !ostrN.atWar) {
+    const ostrN = state.world.nations.ostovya;
+    const tarsN = state.world.nations.cerpi;
+    if (ostrN && tarsN && isNationAlive('ostovya') && isNationAlive('cerpi') && !ostrN.atWar) {
       tarsN.economyPower = Math.max(18000, Math.round(tarsN.economyPower * 0.96));
       const pMsg = `${curDate} (Kuzey Hattı): Ostovya, tampon devlet Cerpi üzerindeki ekonomik ve askerî baskısını artırıyor.`;
       turnLogs.push({ type: 'amber', text: pMsg }); pushEvent(curDate, pMsg);
@@ -1316,16 +1316,16 @@ export function processSingleMonth(turnLogs) {
   // Bidirectional Map/Diplomacy -> Domestic Economy & Policy Feedback
   const regProf = getPlayerRegimeProfile();
   const sarm = state.world.nations.sarmatya;
-  const ostr = state.world.nations.ostrovya;
+  const ostr = state.world.nations.ostovya;
   const energySqueeze =
     ((sarm && isNationAlive('sarmatya') && (sarm.atWar || sarm.sanctionedPlayer || sarm.relation <= -45)) ? 1 : 0) +
-    ((ostr && isNationAlive('ostrovya') && (ostr.atWar || ostr.sanctionedPlayer || ostr.relation <= -45)) ? 1 : 0);
+    ((ostr && isNationAlive('ostovya') && (ostr.atWar || ostr.sanctionedPlayer || ostr.relation <= -45)) ? 1 : 0);
   const energyDeals =
     ((sarm && isNationAlive('sarmatya') && !sarm.atWar && sarm.treaties.includes('energy')) ? 1 : 0) +
-    ((ostr && isNationAlive('ostrovya') && !ostr.atWar && ostr.treaties.includes('energy')) ? 1 : 0);
+    ((ostr && isNationAlive('ostovya') && !ostr.atWar && ostr.treaties.includes('energy')) ? 1 : 0);
   const energyFriendly =
     ((sarm && isNationAlive('sarmatya') && !sarm.atWar && (sarm.treaties.includes('trade') || sarm.treaties.includes('alliance'))) ? 1 : 0) +
-    ((ostr && isNationAlive('ostrovya') && !ostr.atWar && (ostr.treaties.includes('trade') || ostr.treaties.includes('alliance'))) ? 1 : 0);
+    ((ostr && isNationAlive('ostovya') && !ostr.atWar && (ostr.treaties.includes('trade') || ostr.treaties.includes('alliance'))) ? 1 : 0);
 
   if (energySqueeze > 0) {
     const mitigation = 1 - regProf.energyIndep * 0.65;
@@ -1342,7 +1342,7 @@ export function processSingleMonth(turnLogs) {
   }
 
   // Major economy sanctions feedback into domestic industry & voters
-  const majSanctCount = ['alba', 'vespia'].filter(nid => state.world.nations[nid]?.sanctionedPlayer && isNationAlive(nid)).length;
+  const majSanctCount = ['serona', 'mantro'].filter(nid => state.world.nations[nid]?.sanctionedPlayer && isNationAlive(nid)).length;
   if (majSanctCount > 0) {
     state.macro.industry = clamp(Number((state.macro.industry - majSanctCount * 0.35).toFixed(2)), 10, 100);
     if (state.voters.capitalists) state.voters.capitalists.happiness = clamp(Math.round(state.voters.capitalists.happiness - majSanctCount), 5, 98);
@@ -1498,7 +1498,7 @@ export function processSingleMonth(turnLogs) {
       n.economyPower = Math.max(12000, Math.round(n.economyPower * 0.988));
       n.militaryPower = Math.max(8000, Math.round(n.militaryPower * 0.994));
       state.macro.treasury = Number((state.macro.treasury - 6).toFixed(1));
-      if (nid === 'ostrovya' || nid === 'sarmatya') {
+      if (nid === 'ostovya' || nid === 'sarmatya') {
         state.macro.energyCost = clamp(Number((state.macro.energyCost + 1.1).toFixed(1)), 15, 98);
       }
     }
@@ -1781,8 +1781,8 @@ export function applyLivingNeighborDynamics(logs) {
   const turn = state.meta.turn;
   const ns = state.world.nations;
   // 1. SERONA — Batı Finans, Teknoloji & Demokratik Baskı
-  if (ns.alba && isNationAlive('alba')) {
-    const n = ns.alba;
+  if (ns.serona && isNationAlive('serona')) {
+    const n = ns.serona;
     if (n.atWar || n.sanction || n.relation <= -40) {
       state.macro.treasury -= 10;
       state.macro.prestige = clamp(state.macro.prestige - 0.35, 5, 100);
@@ -1794,8 +1794,8 @@ export function applyLivingNeighborDynamics(logs) {
     }
   }
   // 2. OSTOVYA — Kuzey Doğalgaz Vanası & Enerji Baskısı
-  if (ns.ostrovya && isNationAlive('ostrovya')) {
-    const n = ns.ostrovya;
+  if (ns.ostovya && isNationAlive('ostovya')) {
+    const n = ns.ostovya;
     if (n.atWar || n.sanction || n.relation <= -35) {
       state.macro.inflation = Math.min(45, Number((state.macro.inflation + 0.14).toFixed(2)));
       state.macro.treasury -= 12;
@@ -1819,8 +1819,8 @@ export function applyLivingNeighborDynamics(logs) {
     }
   }
   // 4. MANTRO — İç Deniz Donanması & Deniz Ticareti
-  if (ns.vespia && isNationAlive('vespia')) {
-    const n = ns.vespia;
+  if (ns.mantro && isNationAlive('mantro')) {
+    const n = ns.mantro;
     if (n.atWar || n.relation <= -35) {
       state.macro.stability = clamp(state.macro.stability - 0.3, 5, 100);
       state.macro.treasury -= 7;
@@ -1843,8 +1843,8 @@ export function applyLivingNeighborDynamics(logs) {
     }
   }
   // 6. CERPİ — Kuzeydoğu Tarım & Maden Tamponu
-  if (ns.tarsia && isNationAlive('tarsia')) {
-    const n = ns.tarsia;
+  if (ns.cerpi && isNationAlive('cerpi')) {
+    const n = ns.cerpi;
     if (n.atWar || n.relation <= -40) {
       state.macro.stability = clamp(state.macro.stability - 0.25, 5, 100);
     } else if (n.trade || n.relation >= 20) {
@@ -1924,7 +1924,7 @@ export function runLivingWorldEcosystem(curDate, turnLogs) {
     if (!n.atWar) {
       const rp = getPlayerRegimeProfile();
       let polRelDelta = 0;
-      if (id === 'alba') {
+      if (id === 'serona') {
         if (rp.authScore >= 60) {
           polRelDelta -= 2.2;
           if (!n.sanctionedPlayer && n.relation <= -15 && Math.random() < 0.30) {
@@ -1938,13 +1938,13 @@ export function runLivingWorldEcosystem(curDate, turnLogs) {
           polRelDelta += 0.6;
         }
         if (rp.tariffLvl >= 0.65) polRelDelta -= 1.0;
-      } else if (id === 'vespia') {
+      } else if (id === 'mantro') {
         if (rp.tariffLvl >= 0.65) polRelDelta -= 1.1;
         else if (rp.tariffLvl <= 0.25) polRelDelta += 0.4;
-      } else if (id === 'ostrovya') {
+      } else if (id === 'ostovya') {
         if (rp.stateEconScore >= 55) polRelDelta += 0.6;
         if (rp.milPosture >= 0.72 && rp.borderLvl >= 0.65) polRelDelta -= 1.0;
-      } else if (id === 'tarsia') {
+      } else if (id === 'cerpi') {
         if (rp.foreignAidLvl >= 0.25) polRelDelta += rp.foreignAidLvl * 1.2;
       } else if (id === 'kaldor' || id === 'sarmatya') {
         if (rp.foreignAidLvl >= 0.35) polRelDelta += rp.foreignAidLvl * 0.45;
@@ -2002,7 +2002,7 @@ export function runLivingWorldEcosystem(curDate, turnLogs) {
       return sharesBorder;
     });
     for (const [nid, n] of borderCandidates) {
-      const aggressive = nid === 'ostrovya' || nid === 'kaldor';
+      const aggressive = nid === 'ostovya' || nid === 'kaldor';
       const ratio = n.militaryPower / Math.max(12000, state.macro.militaryPower);
       // Border warning when very hostile
       if (n.relation <= -45 && !n.warnedBorder && ratio >= 0.85 && Math.random() < 0.35) {
@@ -2030,9 +2030,9 @@ export function runLivingWorldEcosystem(curDate, turnLogs) {
   syncAllProvinceGarrisons();
 
   // Serona democratic sanction check
-  const alba = state.world.nations.alba;
-  if (state.macro.legitimacy < 45 && !alba.sanctioned) {
-    alba.sanctioned = true; alba.treaties = alba.treaties.filter(t => t !== 'trade'); alba.relation = clamp(alba.relation - 18, -100, 100);
+  const serona = state.world.nations.serona;
+  if (state.macro.legitimacy < 45 && !serona.sanctioned) {
+    serona.sanctioned = true; serona.treaties = serona.treaties.filter(t => t !== 'trade'); serona.relation = clamp(serona.relation - 18, -100, 100);
     const msg = `${curDate}: Serona Federasyonu demokratik gerileme nedeniyle Paladya'ya yaptırım başlattı!`;
     turnLogs.push({ type: 'rose', text: msg }); pushEvent(curDate, msg);
   }
@@ -2041,15 +2041,15 @@ export function runLivingWorldEcosystem(curDate, turnLogs) {
   if (state.meta.turn % 3 === 0) {
     const events = [
       () => {
-        state.world.nations.alba.economyPower += 2450;
-        state.world.nations.vespia.economyPower += 1820;
-        state.world.interRelations.alba_vespia = clamp((state.world.interRelations.alba_vespia || 30) + 8, -100, 100);
+        state.world.nations.serona.economyPower += 2450;
+        state.world.nations.mantro.economyPower += 1820;
+        state.world.interRelations.serona_mantro = clamp((state.world.interRelations.serona_mantro || 30) + 8, -100, 100);
         return `${curDate} (Dünya): Serona Federasyonu ile Mantro Deniz Cumhuriyeti deniz ticareti protokolü imzaladı.`;
       },
       () => {
-        state.world.nations.ostrovya.militaryPower += 2150;
-        state.world.nations.tarsia.economyPower -= 980;
-        state.world.interRelations.ostrovya_tarsia = clamp((state.world.interRelations.ostrovya_tarsia || -30) - 10, -100, 100);
+        state.world.nations.ostovya.militaryPower += 2150;
+        state.world.nations.cerpi.economyPower -= 980;
+        state.world.interRelations.ostovya_cerpi = clamp((state.world.interRelations.ostovya_cerpi || -30) - 10, -100, 100);
         return `${curDate} (Dünya): Ostovya, Cerpi sınırına zırhlı birlik kaydırarak diplomatik baskıyı artırdı.`;
       },
       () => {
@@ -2059,11 +2059,11 @@ export function runLivingWorldEcosystem(curDate, turnLogs) {
         return `${curDate} (Dünya): Sarmatya Krallığı, Kaldor Cuntasına indirimli yakıt ve kredi paketi açtı.`;
       },
       () => {
-        state.world.nations.ostrovya.economyPower -= 1650;
+        state.world.nations.ostovya.economyPower -= 1650;
         return `${curDate} (Dünya): Ostovya'nın doğu gaz havzasındaki teknik arıza ihracatı yavaşlattı.`;
       },
       () => {
-        state.world.nations.vespia.militaryPower += 1550;
+        state.world.nations.mantro.militaryPower += 1550;
         return `${curDate} (Dünya): Mantro donanması İç Deniz'e iki yeni firkateyn indirdi.`;
       }
     ];
@@ -2122,7 +2122,7 @@ export function resolveAutonomousWarTick(enemyId, enemy, curDate, turnLogs) {
   const borderTarget = eProvs.find(ep => ep.adj.some(a => state.world.provinces[a]?.controller === 'player'));
   const target = marked || inProgressTarget || borderTarget || eProvs[0];
   const tSt = state.world.provinces[target.id];
-  const isAmphibious = target && (target.id === 've_1' || !target.adj.some(a => state.world.provinces[a]?.controller === 'player'));
+  const isAmphibious = target && (target.id === 'ma_1' || !target.adj.some(a => state.world.provinces[a]?.controller === 'player'));
   const amphibMod = isAmphibious ? 0.72 : 1.0;
 
   const pEff = perFrontArmy * pTechMult * stanceMult * multiFrontLogistics * exhaustionMod * amphibMod * orgMod * (0.93 + Math.random() * 0.14);
@@ -2210,7 +2210,7 @@ export function resolveAutonomousWarTick(enemyId, enemy, curDate, turnLogs) {
       turnLogs.push({ type: 'rose', text: `${curDate} (Karşı Taarruz): ${eDef.name} ordusu ${target.name} hattında ilerlememizi %${Math.round(tSt.captureProgress)} seviyesine geriletti!` });
     } else {
       const pTarget = pProvs.find(pp => (state.world.provinces[pp.id]?.captureProgress || 0) > 0 && state.world.provinces[pp.id]?.capturer === eId)
-        || pProvs.find(pp => pp.id !== 'va_3' && pp.adj.some(a => state.world.provinces[a]?.controller === eId))
+        || pProvs.find(pp => pp.id !== 'pa_3' && pp.adj.some(a => state.world.provinces[a]?.controller === eId))
         || pProvs.find(pp => pp.adj.some(a => state.world.provinces[a]?.controller === eId));
       if (pTarget) {
         const ptSt = state.world.provinces[pTarget.id];
@@ -2354,7 +2354,7 @@ export function buildCompactWorldContext(steps, baseLogs) {
   ).join(' ; ');
   return [
     `Tarih: ${formatDate(state.meta.year, state.meta.month)} (+${steps} ay) | ${getCurrentEraAct().num}: ${getCurrentEraAct().title}`,
-    VALERYA_WORLD_LORE,
+    PALADYA_WORLD_LORE,
     `Lider: ${getPresidentBioSummary(false)}`,
     `Gizli Gündem Dosyaları: ${getActiveStoryArcsSummary()}`,
     `Ekonomi: Net ${net >= 0 ? '+' : ''}${net}M$, Hazine ${state.macro.treasury}M$, Enf %${state.macro.inflation.toFixed(1)}, GSYH %${state.macro.gdpGrowth.toFixed(1)}, İşsizlik %${state.macro.unemployment.toFixed(1)}`,
@@ -2429,7 +2429,7 @@ FORMAT (JSON veya kod bloğu ile başlama, doğrudan metni yaz):
 1. satır: MANŞET: <kısa çarpıcı manşet>
 2. satır: <2-3 cümle ciddi, doğal Türkçe dönem analizi>
 3. satır: ---ETKI---
-4. satır (tek satır geçerli JSON): {"orderOutcomes":[{"order":"Emrin özeti","status":"uygulandı|kısmi|reddedildi","result":"1 cümle somut sonuç"}],"events":[{"type":"amber|rose|emerald|sky","text":"Kısa somut gelişme"}],"voters":[{"id":"secmen_id","delta":4}],"effects":{"treasuryDelta":0,"stabilityDelta":0,"legitimacyDelta":0,"prestigeDelta":0,"inflationDelta":0,"militaryDelta":0,"nationRel":{"ostrovya":0,"alba":0,"sarmatya":0,"tarsia":0,"vespia":0,"kaldor":0}}}
+4. satır (tek satır geçerli JSON): {"orderOutcomes":[{"order":"Emrin özeti","status":"uygulandı|kısmi|reddedildi","result":"1 cümle somut sonuç"}],"events":[{"type":"amber|rose|emerald|sky","text":"Kısa somut gelişme"}],"voters":[{"id":"secmen_id","delta":4}],"effects":{"treasuryDelta":0,"stabilityDelta":0,"legitimacyDelta":0,"prestigeDelta":0,"inflationDelta":0,"militaryDelta":0,"nationRel":{"ostovya":0,"serona":0,"sarmatya":0,"cerpi":0,"mantro":0,"kaldor":0}}}
 Sınırlar: treasuryDelta -150..150, stabilityDelta -6..6, legitimacyDelta -5..5, prestigeDelta -5..5, inflationDelta -1.0..1.0, militaryDelta -6000..8000, nationRel -12..12, voters en fazla 3 seçmen (-8..8). Seçmen ID'leri: ${voterHint}.${queuedOrders.length ? ' orderOutcomes dizisinde her emir için bir öğe döndür.' : ' Emir yoksa orderOutcomes boş dizi [] olsun.'}
 ${compactCtx}${ordersBlock}`;
 
@@ -2772,7 +2772,7 @@ export function calcPlayerMonthlyTechGrowth() {
   });
 
   const activeWars = Object.values(state.world.nations).filter(n => n.atWar).length;
-  const majorSanctions = ['alba', 'vespia'].filter(nid => state.world.nations[nid]?.sanctionedPlayer).length;
+  const majorSanctions = ['serona', 'mantro'].filter(nid => state.world.nations[nid]?.sanctionedPlayer).length;
   const brainDrain = (state.crises?.brain_drain?.severity || 0) >= 35;
 
   let mult = 1.0;
