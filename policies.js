@@ -5,6 +5,8 @@
 
 // Döngüsel ES modül bağımlılığını (TDZ) önlemek için saf yerel yardımcılar
 const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
+const fmtNum = (n) => Math.round(n).toLocaleString('tr-TR');
+const fmtDec = (n, d = 1) => Number(n).toLocaleString('tr-TR', { minimumFractionDigits: d, maximumFractionDigits: d });
 function getPolicyNormRatio(pDef, val) {
   if (!pDef) return 0;
   if (pDef.type === 'tier') return clamp(val / Math.max(1, (pDef.tiers.length - 1)), 0, 1);
