@@ -27,7 +27,8 @@ import {
   getPolicyNormRatio
 } from './simulation.js';
 import {
-  renderOnboardingBriefing
+  renderOnboardingBriefing,
+  showToast
 } from './main.js';
 
 'use strict';
@@ -787,7 +788,18 @@ export function pruneStateForSave(st) {
   }
 }
 
-export function saveState() { try { pruneStateForSave(state); localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (_) {} }
+export function saveState() {
+  try {
+    pruneStateForSave(state);
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    saveState.warned = false;
+  } catch (err) {
+    console.error('Kayıt başarısız:', err);
+    if (saveState.warned) return; // Başarılı bir kayda kadar tek uyarı yeterli
+    saveState.warned = true;
+    try { showToast('Oyun kaydedilemedi! Tarayıcı depolaması dolu veya kapalı olabilir.', 'rose'); } catch (_) {}
+  }
+}
 
 export function ensureOnboardingState() {
   if (!state || !state.meta) return null;
