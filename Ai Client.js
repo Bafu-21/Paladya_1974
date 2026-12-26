@@ -139,10 +139,9 @@ Sınırlar: treasury -180..180, stability/legitimacy/prestige -10..10, voters -8
     prompt,
     jsonMode: true,
     ladder: [
-      { model: ui.simModel || 'gemini-helium', thinking: 'MINIMAL', wait: 28000 },
-      { model: 'gemini-4-hydrogen', thinking: 'LOW', wait: 22000 },
-      { model: 'gemini-3.8-flash', thinking: 'LOW', wait: 20000 }
-    ],
+      { model: ui.simModel || 'gemini-helium', thinking: 'MINIMAL', wait: 12000 },
+      { model: 'gemini-3.5-flash-lite', thinking: 'MINIMAL', wait: 10000 }
+          ],
     validate: raw => {
       const p = parseJsonResponse(raw);
       return (p && p.title && p.desc && Array.isArray(p.choices) && p.choices.length >= 2) ? p : null;
@@ -217,9 +216,8 @@ SON GÜNLÜK ANILARI: ${recentDiary}`;
       prompt,
       jsonMode: true,
       ladder: [
-        { model: ui.chatModel || 'gemini-helium', thinking: 'MINIMAL', wait: 26000 },
-        { model: 'gemini-4-hydrogen', thinking: 'LOW', wait: 22000 },
-        { model: 'gemini-3.5-flash-lite', thinking: 'MINIMAL', wait: 20000 }
+        { model: ui.chatModel || 'gemini-helium', thinking: 'MINIMAL', wait: 12000 },
+        { model: 'gemini-3.5-flash-lite', thinking: 'MINIMAL', wait: 10000 }
       ],
       validate: raw => {
         const p = parseJsonResponse(raw);
@@ -338,9 +336,8 @@ KURALLAR:
       prompt,
       jsonMode: true,
       ladder: [
-        { model: ui.chatModel || 'gemini-helium', thinking: 'MINIMAL', wait: 32000 },
-        { model: 'gemini-4-hydrogen', thinking: 'LOW', wait: 24000 },
-        { model: 'gemini-3.5-flash-lite', thinking: 'MINIMAL', wait: 22000 }
+        { model: ui.chatModel || 'gemini-helium', thinking: 'MINIMAL', wait: 12000 },
+        { model: 'gemini-3.5-flash-lite', thinking: 'MINIMAL', wait: 10000 }
       ],
       validate: raw => {
         const p = parseJsonResponse(raw);
@@ -452,10 +449,9 @@ Son Olaylar: ${recentEvents}`;
     prompt,
     jsonMode: true,
     ladder: [
-      { model: ui.simModel || 'gemini-helium', thinking: 'MINIMAL', wait: 26000 },
-      { model: 'gemini-4-hydrogen', thinking: 'LOW', wait: 22000 },
-      { model: 'gemini-3.8-flash', thinking: 'LOW', wait: 20000 }
-    ],
+      { model: ui.simModel || 'gemini-helium', thinking: 'MINIMAL', wait: 12000 },
+      { model: 'gemini-3.5-flash-lite', thinking: 'MINIMAL', wait: 10000 }
+          ],
     validate: raw => {
       const p = parseJsonResponse(raw);
       return (p && p.title && p.desc && Array.isArray(p.choices) && p.choices.length >= 2) ? p : null;
@@ -538,9 +534,8 @@ SADECE tek geçerli JSON döndür:
       prompt,
       jsonMode: true,
       ladder: [
-        { model: ui.chatModel || 'gemini-helium', thinking: 'MINIMAL', wait: 26000 },
-        { model: 'gemini-4-hydrogen', thinking: 'LOW', wait: 22000 },
-        { model: 'gemini-3.5-flash-lite', thinking: 'MINIMAL', wait: 20000 }
+        { model: ui.chatModel || 'gemini-helium', thinking: 'MINIMAL', wait: 12000 },
+        { model: 'gemini-3.5-flash-lite', thinking: 'MINIMAL', wait: 10000 }
       ],
       validate: raw => {
         const p = parseJsonResponse(raw);
@@ -696,9 +691,8 @@ ${roundRule}
       prompt,
       jsonMode: false,
       ladder: [
-        { model: ui.simModel || 'gemini-helium', thinking: 'MINIMAL', wait: 26000 },
-        { model: 'gemini-4-hydrogen', thinking: 'LOW', wait: 22000 },
-        { model: 'gemini-3.5-flash-lite', thinking: 'MINIMAL', wait: 20000 }
+        { model: ui.simModel || 'gemini-helium', thinking: 'MINIMAL', wait: 12000 },
+        { model: 'gemini-3.5-flash-lite', thinking: 'MINIMAL', wait: 10000 }
       ],
       onChunk: chunk => {
         const visible = chunk.split(/\n?---KAR/i)[0].trim();
@@ -1277,9 +1271,9 @@ export async function callFirebaseAIStream(prompt, modelName = 'gemini-helium', 
     model = aiMod.getGenerativeModel(rt.ai, cfg);
     rt.modelCache.set(cacheKey, model);
   }
-  const firstChunkMs = Math.max(12000, timeoutMs || 26000);
-  const chunkStallMs = 18000;
-  const hardCeilingMs = Math.max(firstChunkMs + 35000, 75000);
+  const firstChunkMs = Math.max(8000, Math.min(timeoutMs || 14000, 14000));
+  const chunkStallMs = 9000;
+  const hardCeilingMs = Math.max(firstChunkMs + 14000, 28000);
 
   return await new Promise((resolve, reject) => {
     let settled = false;
@@ -1501,9 +1495,8 @@ Aktif Krizler: ${activeCrises} | Aktif Savaşlar: ${wars}`;
       prompt: openPrompt,
       jsonMode: false,
       ladder: [
-        { model: ui.chatModel || 'gemini-helium', thinking: 'MINIMAL', wait: 24000 },
-        { model: 'gemini-4-hydrogen', thinking: 'LOW', wait: 22000 },
-        { model: 'gemini-3.5-flash-lite', thinking: 'MINIMAL', wait: 20000 }
+        { model: ui.chatModel || 'gemini-helium', thinking: 'MINIMAL', wait: 12000 },
+        { model: 'gemini-3.5-flash-lite', thinking: 'MINIMAL', wait: 10000 }
       ],
       onChunk: chunk => {
         const clean = chunk.split('---ETKI---')[0].trim();
@@ -1689,15 +1682,12 @@ Başkan: ${userText}`;
 
   const ladder = isAgreement
     ? [
-        { model: ui.simModel || 'gemini-helium', thinking: 'MINIMAL', wait: 26000 },
-        { model: 'gemini-4-hydrogen', thinking: 'LOW', wait: 22000 },
-        { model: 'gemini-3.8-flash', thinking: 'LOW', wait: 22000 },
-        { model: 'gemini-3.5-flash-lite', thinking: 'MINIMAL', wait: 20000 }
+        { model: ui.simModel || 'gemini-helium', thinking: 'MINIMAL', wait: 12000 },
+                { model: 'gemini-3.5-flash-lite', thinking: 'MINIMAL', wait: 10000 }
       ]
     : [
-        { model: ui.chatModel || 'gemini-helium', thinking: 'MINIMAL', wait: 24000 },
-        { model: 'gemini-4-hydrogen', thinking: 'LOW', wait: 22000 },
-        { model: 'gemini-3.5-flash-lite', thinking: 'MINIMAL', wait: 20000 }
+        { model: ui.chatModel || 'gemini-helium', thinking: 'MINIMAL', wait: 12000 },
+        { model: 'gemini-3.5-flash-lite', thinking: 'MINIMAL', wait: 10000 }
       ];
 
   const res = await requestLiveAI({

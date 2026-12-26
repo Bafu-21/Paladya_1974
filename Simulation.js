@@ -2437,9 +2437,8 @@ ${compactCtx}${ordersBlock}`;
     prompt,
     jsonMode: false,
     ladder: [
-      { model: ui.simModel || 'gemini-helium', thinking: 'MINIMAL', wait: 24000 },
-      { model: 'gemini-4-hydrogen', thinking: 'LOW', wait: 22000 },
-      { model: 'gemini-3.5-flash-lite', thinking: 'MINIMAL', wait: 20000 }
+      { model: ui.simModel || 'gemini-helium', thinking: 'MINIMAL', wait: 12000 },
+      { model: 'gemini-3.5-flash-lite', thinking: 'MINIMAL', wait: 10000 }
     ],
     onChunk: chunk => {
       if (!onPartial) return;
@@ -2516,32 +2515,47 @@ export async function advanceTurns(count) {
         <div id="turn-logs-wrap" class="space-y-1.5 mt-2">${renderTurnLogsHtml(logs)}</div>`;
       openReportModal(reportTitle, liveShell);
     }
-    // Run primary turn simulation first to avoid free-tier concurrent burst throttling (429)
-    const aiSim = await runAITurnSimulation(steps, logs, ordersToRun, (hl, body) => {
+    // Run primary turn simulation and secondary event AI IN PARALLEL (aiRateGuard spaces starts by 320ms)
+    const simPromise = runAITurnSimulation(steps, logs, ordersToRun, (hl, body) => {
       if (!showLiveReportNow) return;
       const hlEl = document.getElementById('turn-ai-live-headline');
       const txtEl = document.getElementById('turn-ai-live-text');
       if (hlEl && hl) hlEl.textContent = hl;
       if (txtEl && body) txtEl.textContent = body;
-    });
+    }).catch(() => null);
+
+    let secondaryPromise = Promise.resolve(null);
+    let secondaryKind = null;
+    if (pendingStoryBeat) {
+      secondaryKind = 'story';
+      secondaryPromise = generateAIStoryDilemma(pendingStoryBeat, logs).catch(() => null);
+    } else if (needDilemma) {
+      secondaryKind = 'dilemma';
+      secondaryPromise = generateAIDilemma(logs).catch(() => null);
+    } else if (needPersonal) {
+      secondaryKind = 'personal';
+      secondaryPromise = generateAIPersonalEvent(logs).catch(() => null);
+    }
+
+    const [aiSim, secondaryResult] = await Promise.all([simPromise, secondaryPromise]);
     let aiDilemma = null;
     let aiPersonal = null;
-    if (pendingStoryBeat) {
-      aiDilemma = await generateAIStoryDilemma(pendingStoryBeat, logs);
+    if (secondaryKind === 'story') {
+      aiDilemma = secondaryResult;
       state.meta.storyBeatDue = null;
       if (aiDilemma) {
         state.meta.pendingDilemma = aiDilemma;
         state.meta.dilemmaHistory = [...(state.meta.dilemmaHistory || []).slice(-8), aiDilemma.title];
       }
-    } else if (needDilemma) {
-      aiDilemma = await generateAIDilemma(logs);
+    } else if (secondaryKind === 'dilemma') {
+      aiDilemma = secondaryResult;
       state.meta.dilemmaDue = false;
       if (aiDilemma) {
         state.meta.pendingDilemma = aiDilemma;
         state.meta.dilemmaHistory = [...(state.meta.dilemmaHistory || []).slice(-8), aiDilemma.title];
       }
-    } else if (needPersonal) {
-      aiPersonal = await generateAIPersonalEvent(logs);
+    } else if (secondaryKind === 'personal') {
+      aiPersonal = secondaryResult;
       state.meta.personalEventDue = false;
       if (aiPersonal) {
         state.meta.pendingPersonalEvent = aiPersonal;
