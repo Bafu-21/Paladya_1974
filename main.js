@@ -68,6 +68,7 @@ import {
   applyCabinetOption,
   applyDilemmaEffects,
   applyStoryDilemmaResolution,
+  resolveFinale,
   buildCompactWorldContext,
   buildPersonalEpilogueText,
   calcBudgetBreakdown,
@@ -627,13 +628,6 @@ export function openStoryDossiersModal() {
           <span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-full border shrink-0 ${badgeCls}">${escStoryHtml(stageLbl)}</span>
         </div>
         <div class="grid grid-cols-3 gap-1.5 mt-2.5">${stepsHtml}</div>
-        <div class="mt-2.5 flex items-center gap-2">
-          <span class="text-[10px] font-bold text-slate-500 w-16 shrink-0">Gerilim %${heatPct}</span>
-          <div class="flex-1 h-2 rounded-full bg-slate-200 overflow-hidden">
-            <div class="h-full ${barCls} transition-all" style="width:${heatPct}%"></div>
-          </div>
-          ${a.stanceLabel ? `<span class="text-[10px] font-extrabold px-2 py-0.5 rounded bg-sky-50 border border-sky-200 text-sky-800 shrink-0">${escStoryHtml(a.stanceLabel)}</span>` : ''}
-        </div>
         <div class="mt-2.5 flex flex-wrap items-center gap-1.5">
           <span class="text-[10px] font-bold text-slate-400 uppercase">Bağlantılar:</span>
           ${linkedChips}
@@ -943,12 +937,16 @@ document.getElementById('cine-progress-track')?.addEventListener('click', e => {
 
 export let prologueStepIdx = 0;
 export let prologueDraftTraits = [];
+let prologueDraftWhy = 'sadik';
+let prologueDraftNight = 'cagirdi';
 export let prologueDraftName = 'Kemal Soylu';
 export let prologueDraftOath = 'Demirhan’ın İzinden';
 
 export function openPrologueModal() {
   prologueStepIdx = 0;
   prologueDraftTraits = [];
+  prologueDraftWhy = 'sadik';
+  prologueDraftNight = 'cagirdi';
   prologueDraftName = state.meta.bio?.name || 'Kemal Soylu';
   prologueDraftOath = 'Demirhan’ın İzinden';
   renderPrologueStep();
@@ -962,6 +960,8 @@ export function finishPrologue(skipped = false) {
     name: prologueDraftName || 'Kemal Soylu',
     traits: prologueDraftTraits.slice(),
     oath: prologueDraftOath,
+    why: prologueDraftWhy,
+    night: prologueDraftNight,
     summary: skipped
       ? `${prologueDraftName || 'Kemal Soylu'}, Cumhurbaşkanı Demirhan’ın vefatı sonrası anayasal halefiyetle Ocak 1974’te göreve başladı.`
       : `${prologueDraftName || 'Kemal Soylu'}: ${prologueDraftTraits.map(t => `${t.year} (${t.label})`).join(' → ')}.`
@@ -1033,7 +1033,7 @@ export function renderPrologueStep() {
   const ch = PROLOGUE_CHAPTERS[prologueStepIdx];
   if (!ch) { finishPrologue(false); return; }
   const bgImg = document.getElementById('prologue-bg-img');
-  const nextSrc = PROLOGUE_BG_IMAGES[prologueStepIdx] || PROLOGUE_BG_IMAGES[0] || '';
+  const nextSrc = PROLOGUE_BG_IMAGES[ch.bg ?? prologueStepIdx] || PROLOGUE_BG_IMAGES[0] || '';
   if (bgImg && nextSrc && bgImg.src !== nextSrc) {
     bgImg.style.opacity = '0.35';
     bgImg.src = nextSrc;
@@ -1055,7 +1055,7 @@ export function renderPrologueStep() {
       nameWrap.classList.add('hidden');
     }
   }
-  document.getElementById('prologue-story').textContent = ch.story;
+  document.getElementById('prologue-story').textContent = typeof ch.story === 'function' ? ch.story(prologueDraftWhy) : ch.story;
   const box = document.getElementById('prologue-choices');
   box.innerHTML = ch.choices.map((c, idx) => `
     <button type="button" data-pro-idx="${idx}" class="w-full text-left bg-[#140b06]/52 hover:bg-[#4a1222]/78 border border-amber-200/22 hover:border-amber-300/70 rounded-lg px-3 py-2 transition cursor-pointer group" style="backdrop-filter:blur(4px);">
@@ -1074,7 +1074,9 @@ export function renderPrologueStep() {
       }
       applyDilemmaEffects(state, c.effects || {});
       if (typeof c.custom === 'function') c.custom(state);
-      prologueDraftTraits.push({ year: ch.year, label: c.label });
+      if (!ch.secret) prologueDraftTraits.push({ year: ch.year, label: c.label });
+      if (c.why) prologueDraftWhy = c.why;
+      if (c.night) prologueDraftNight = c.night;
       if (c.oath) prologueDraftOath = c.oath;
       prologueStepIdx++;
       if (prologueStepIdx >= PROLOGUE_CHAPTERS.length) finishPrologue(false);
@@ -1985,9 +1987,9 @@ export function openDilemmaModal(dilemmaObj) {
     <button data-dilemma-idx="${idx}" class="w-full text-left bg-slate-50 hover:bg-sky-50 border ${isStory ? 'border-amber-200 hover:border-amber-500' : 'border-slate-200 hover:border-sky-400'} rounded-xl p-3 transition cursor-pointer group">
       <div class="flex items-center justify-between gap-2">
         <div class="font-extrabold text-xs sm:text-[13px] text-slate-900 group-hover:text-sky-800">${idx + 1}. ${escStoryHtml(ch.title)}</div>
-        ${ch.stanceLabel ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-amber-100 text-amber-900 shrink-0">${escStoryHtml(ch.stanceLabel)}</span>` : ''}
+        ${!isStory && ch.stanceLabel ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-amber-100 text-amber-900 shrink-0">${escStoryHtml(ch.stanceLabel)}</span>` : ''}
       </div>
-      <div class="flex flex-wrap gap-1 mt-1.5">${formatDilemmaEffectsBadges(ch.effects || {})}</div>
+      <div class="flex flex-wrap gap-1 mt-1.5">${isStory || dilemmaObj.final ? '' : formatDilemmaEffectsBadges(ch.effects || {})}</div>
     </button>
   `).join('');
   box.querySelectorAll('button[data-dilemma-idx]').forEach(btn => {
@@ -1995,6 +1997,14 @@ export function openDilemmaModal(dilemmaObj) {
       const ch = dilemmaObj.choices[Number(btn.dataset.dilemmaIdx)];
       if (!ch) return;
       sfxClick();
+      if (dilemmaObj.final) {
+        document.getElementById('modal-dilemma').classList.add('hidden');
+        resolveFinale(!!ch.tell);
+        saveState();
+        renderAll();
+        renderGameOverModal();
+        return;
+      }
       applyDilemmaEffects(state, ch.effects || {});
       if (isStory) applyStoryDilemmaResolution(dilemmaObj, ch);
       const curDate = formatDate(state.meta.year, state.meta.month);
@@ -4722,6 +4732,9 @@ export function renderGameOverModal() {
     <div class="bg-slate-50 border border-slate-200 rounded-lg p-2"><span class="text-[10px] text-slate-500 block">Halk Desteği</span><strong class="font-mono-num text-rose-600">%${getOverallApproval()}</strong></div>
     <div class="bg-slate-50 border border-slate-200 rounded-lg p-2"><span class="text-[10px] text-slate-500 block">İstikrar / Meşruiyet</span><strong class="font-mono-num text-rose-600">%${state.macro.stability} / %${state.macro.legitimacy}</strong></div>
   `;
+  const reasonEl = document.getElementById('go-reason');
+  Object.assign(reasonEl.style, { whiteSpace: 'pre-line', maxHeight: '45vh', overflowY: 'auto' });
+  document.getElementById('btn-go-bailout')?.classList.toggle('hidden', !!go.final);
   modal.classList.remove('hidden');
 }
 

@@ -129,6 +129,8 @@ export function computeStoryArcHeatDelta(arcId) {
 
   // Slight natural floor so active arcs don't freeze forever
   if (a.stage >= 1 && a.stage <= 2) delta = Math.max(delta, 2);
+  // Oyun ilk seçimde bittiği için hiçbir dosya uykuda kalmasın
+  if (a.stage < 3 && state.meta.turn >= def.minTurn) delta = Math.max(delta, 4);
   return clamp(Math.round(delta), 0, 9);
 }
 
@@ -201,6 +203,7 @@ export function applyStoryDilemmaResolution(dilemmaObj, choice) {
     stage: stageNum,
     title: dilemmaObj.title || def.title,
     choiceTitle: choice.title || '',
+    stance: choice.stance || '',
     stanceLabel: choice.stanceLabel || '',
     outcome: choice.outcome || ''
   });
@@ -218,9 +221,6 @@ export function applyStoryDilemmaResolution(dilemmaObj, choice) {
     if (baseResonance > 0) crossApplied.push(`${ld.title} (+${baseResonance})`);
     else if (baseResonance < 0) crossApplied.push(`${ld.title} (${baseResonance})`);
   });
-  if (crossApplied.length) {
-    pushEvent(curDate, `${def.title} yansıması: ${crossApplied.join(', ')}`);
-  }
   updateStoryDossiersBadges();
 }
 
@@ -1629,9 +1629,13 @@ export function processSingleMonth(turnLogs) {
 
   // 8. Auto-Pause Triggers
   if (state.meta.year === state.parliament.nextElection.year && state.meta.month === state.parliament.nextElection.month) {
-    runElection(curDate, turnLogs);
-    if (state.meta.gameOver) return 'OYUN SONU: SEÇİM YENİLGİSİ';
-    return 'GENEL SEÇİM SONUÇLANDI';
+    Object.assign(state.meta, { dilemmaDue: false, storyBeatDue: null, personalEventDue: false, pendingPersonalEvent: null });
+    state.meta.pendingDilemma = {
+      final: true, icon: '🕯️', badge: 'Seçim Arifesi', title: 'Demirhan Anıtı',
+      desc: 'Anıtın açılış konuşmasını sen yapacaksın. Meydan dolu; kalabalığın arasında Nedim Efendi de var. Kürsüdesin ve o gece aklından çıkmıyor.',
+      choices: [{ title: 'O geceyi anlat', tell: true }, { title: 'Sus', tell: false }]
+    };
+    return 'DEMİRHAN ANITI';
   }
   if (state.meta.year >= 2000 && !state.meta.eraReportShown) {
     state.meta.eraReportShown = true;
@@ -2324,16 +2328,53 @@ export function runElection(curDate, turnLogs) {
   turnLogs.push({ type: lostElection ? 'rose' : (needsCoalition ? 'amber' : 'emerald'), text: msg }); pushEvent(curDate, msg);
   rebuildParliament3DSeats();
 
-  if (lostElection) {
-    state.meta.gameOver = {
-      badge: 'SEÇİM YENİLGİSİ',
-      title: 'Genel Seçimleri Kaybettin',
-      reason: `Halk desteği %${app} seviyesinde kalınca KRP Meclis'te sadece ${krpSeats} sandalyeye geriledi (en büyük rakip ${topOpp} sandalye) ve muhalefet yeni hükümeti kurdu.`
-    };
-  } else if (needsCoalition) {
-    state.parliament.pendingCoalition = { date: curDate, krpSeats, abp, mbc, lib, hsb };
-    setTimeout(() => openCoalitionModal(), 350);
+  return { lostElection, krpSeats, app };
+}
+
+// Gizli ölçü: oyuncuya hiçbir zaman gösterilmez
+export function isDemirhanRight() {
+  const why = state.meta.bio?.why || 'sadik';
+  let score = 0;
+  Object.entries(state.storyArcs?.arcs || {}).forEach(([id, arc]) => {
+    (arc.history || []).forEach(h => {
+      score += STORY_ARC_DEFS[id]?.stances.find(x => x.id === h.stance)?.t?.[why] || 0;
+    });
+  });
+  if (why === 'nefes') {
+    const hist = state.promises?.history || [];
+    score += clamp(hist.filter(p => p.status === 'broken').length - hist.filter(p => p.status === 'kept').length, -3, 3);
   }
+  return score >= 0;
+}
+
+export function resolveFinale(tell) {
+  const right = isDemirhanRight();
+  const result = runElection(formatDate(state.meta.year, state.meta.month), []);
+  const night = {
+    cagirdi: 'Son sözünü yıllardır içinde taşıdın.',
+    duraksadi: 'O bir anı hâlâ sayıyorsun.',
+    toparladi: 'O gece düzelttiğin koltuk hâlâ gözünün önünde.'
+  }[state.meta.bio?.night || 'cagirdi'];
+  const ending = right
+    ? (tell ? ['İlk Kez Koltuğu Seçmedin', 'Demirhan senin hakkında haklıydı. Bunu kürsüden kendin söyledin.']
+            : ['Tarif Ettiği Adam', 'Sustun. Demirhan’ın o gece tarif ettiği adam artık sensin.'])
+    : (tell ? ['O Geceyle Birlikte', 'Demirhan yanılmıştı. Yine de halk seni o geceyle birlikte tartacak.']
+            : ['Mühürlü Cumhuriyet', 'Demirhan yanılmıştı. Ama cumhuriyet hâlâ bir sırrın üzerinde; sıra bir gün halefine gelecek.']);
+  const vote = result.lostElection
+    ? 'Sandıktan muhalefet çıktı. Köşkten ayrılıyorsun.'
+    : 'Seçimi KRP kazandı. Köşkte kalıyorsun.';
+  const files = Object.values(STORY_ARC_DEFS).map(def => {
+    const h = state.storyArcs?.arcs?.[def.id]?.history || [];
+    const last = h[h.length - 1];
+    return `• ${def.title}: ${last ? last.choiceTitle : 'Kapanmadan kaldı.'}`;
+  });
+  state.meta.pendingDilemma = null;
+  state.meta.gameOver = {
+    final: true,
+    badge: 'FİNAL',
+    title: ending[0],
+    reason: [ending[1], night, vote, '', ...files].join('\n')
+  };
 }
 
 export function buildCompactWorldContext(steps, baseLogs) {
@@ -2493,6 +2534,13 @@ export async function advanceTurns(count) {
       steps++;
       pauseReason = processSingleMonth(logs);
       if (pauseReason) { sfxAlert(); break; }
+    }
+
+    if (state.meta.pendingDilemma?.final) {
+      saveState();
+      renderAll();
+      openDilemmaModal(state.meta.pendingDilemma);
+      return;
     }
 
     const ordersToRun = (state.queuedOrders || []).slice();

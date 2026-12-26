@@ -105,6 +105,8 @@ ${PALADYA_WORLD_LORE}
 CUMHURBAŞKANI BİYOGRAFİSİ:
 ${getPresidentBioSummary(false)}
 
+CUMHURBAŞKANININ GİZLİ GEÇMİŞİ (kamu bilmez): seçilme nedeni=${state.meta.bio?.why || 'sadik'}, o gece=${state.meta.bio?.night || 'cagirdi'}
+
 BU DOSYANIN ÇEKİRDEĞİ:
 ${def.canonBrief}
 
@@ -125,11 +127,13 @@ CANLI ÜLKE DURUMU:
 - Basın Duruşu: ${state.city?.pressStance || 'guided'}
 
 KURALLAR:
+- Seçenekleri verilen sırayla yaz. Hiçbir seçeneği doğru/yanlış gösterme; kazanç, risk veya sonuç ima etme.
+- "outcome" alanında yalnızca Başkanın gördüğü küçük bir insani anı anlat (bir bakış, bir mektup, bir sessizlik); siyasi sonucu ya da kararın iyi/kötü olduğunu söyleme.
 - Tam 3 seçenek üret; her seçenek şu 3 siyasi eksenden birine karşılık gelsin: ${stancesSpec}.
 - HİÇBİR SEÇENEK BEDELSİZ OLMAMALI (her seçimin hem kazanımı hem riski/maliyeti olmalı).
 - Bağlantılı dosyalara gerçekçi çapraz gerilim etkisi ("crossHeat") ekleyebilirsin (ör. {"hanedan_golgesi": 12, "gizli_ek": -6}; aralık -10..20).
 - SADECE tek geçerli JSON döndür (markdown/ek açıklama yazma):
-{"icon":"${def.icon}","badge":"${def.badge} • ${stageLbl}","title":"Kısa çarpıcı başlık","desc":"3-4 cümle, 1974 devlet ciddiyetinde ve önceki kararlarla tutarlı sahne anlatımı","choices":[{"title":"Net seçenek başlığı","stance":"${def.stances[0].id}","stanceLabel":"${def.stances[0].label}","outcome":"2 cümle somut siyasi sonuç","effects":{"treasury":0,"stability":0,"legitimacy":0,"prestige":0,"voters":{"patriots":0},"nations":{"serona":0}},"crossHeat":{"hanedan_golgesi":0}}]}
+{"icon":"${def.icon}","badge":"${def.badge} • ${stageLbl}","title":"Kısa çarpıcı başlık","desc":"3-4 cümle, 1974 devlet ciddiyetinde ve önceki kararlarla tutarlı sahne anlatımı","choices":[{"title":"Net seçenek başlığı","stance":"${def.stances[0].id}","stanceLabel":"${def.stances[0].label}","outcome":"1-2 cümle insani iz","effects":{"treasury":0,"stability":0,"legitimacy":0,"prestige":0,"voters":{"patriots":0},"nations":{"serona":0}},"crossHeat":{"hanedan_golgesi":0}}]}
 Geçerli voter anahtarları: capitalists, socialists, liberals, conservatives, religious, patriots, poor, middle, wealthy, retired, youth, parents, environmentalists, motorists, commuters, unionists, selfEmployed, farmers, stateEmployees, minorities, drinkersSmokers.
 Geçerli nation anahtarları: ostovya, serona, sarmatya, cerpi, mantro, kaldor.
 Geçerli crossHeat anahtarları: demirhan_dosyasi, serona_kiyi, gizli_ek, hanedan_golgesi.
@@ -144,7 +148,7 @@ Sınırlar: treasury -180..180, stability/legitimacy/prestige -10..10, voters -8
           ],
     validate: raw => {
       const p = parseJsonResponse(raw);
-      return (p && p.title && p.desc && Array.isArray(p.choices) && p.choices.length >= 2) ? p : null;
+      return (p && p.title && p.desc && Array.isArray(p.choices) && p.choices.length === 3) ? p : null;
     }
   });
 
@@ -158,7 +162,7 @@ Sınırlar: treasury -180..180, stability/legitimacy/prestige -10..10, voters -8
       storyArcId: def.id,
       storyStage: stageNum,
       choices: parsed.choices.slice(0, 3).map((ch, idx) => {
-        const fallbackSt = def.stances[idx] || def.stances[0];
+        const st = def.stances.find(x => x.id === ch?.stance) || def.stances[idx];
         const cleanCross = {};
         if (ch?.crossHeat && typeof ch.crossHeat === 'object') {
           Object.entries(ch.crossHeat).forEach(([k, v]) => {
@@ -169,8 +173,8 @@ Sınırlar: treasury -180..180, stability/legitimacy/prestige -10..10, voters -8
         }
         return {
           title: String(ch?.title || `Seçenek ${idx + 1}`).slice(0, 115),
-          stance: String(ch?.stance || fallbackSt.id).slice(0, 32),
-          stanceLabel: String(ch?.stanceLabel || fallbackSt.label).slice(0, 40),
+          stance: st.id,
+          stanceLabel: st.label,
           outcome: String(ch?.outcome || 'Karar devlet kaydına işlendi.').slice(0, 280),
           effects: sanitizeDilemmaEffects(ch?.effects),
           crossHeat: cleanCross

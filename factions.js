@@ -248,16 +248,16 @@ export const STORY_ARC_DEFS = {
     minTurn: 2,
     links: ['hanedan_golgesi', 'gizli_ek'],
     dormantHint: 'KRP içi disiplin, meşruiyet veya kabine sadakati sarsıldığında kulisler hareketlenir.',
-    canonBrief: "Ocak 1974'te KRP 95/200 ile salt çoğunluğu kıl payı kaybetmişken 50'li yaşlarının başında 'resmî raporlara göre kalp krizinden' aniden ölen Kurucu Cumhurbaşkanı Tuğgeneral Demirhan'ın ölümüne dair başkent kulislerinde, tabip raporlarında ve kabine/ordu koridorlarında çelişkili izler beliriyor.",
+    canonBrief: "Demirhan öldüğü gece Cumhurbaşkanı onun yanındaydı; bunu kamu bilmiyor. Demirhan onu seçtiğine pişman olduğunu söylerken fenalaştı. Kalp krizi gerçek. Demirhan’ın hanedandan gelen yaşlı oda hizmetkârı Nedim Efendi kapının arkasındaydı. Bu dosyanın Gizli Ek ile bağlantısı yoktur.",
     stageBriefs: {
-      1: "KIVILCIM AŞAMASI: Köşk tabibinin imzasız ek notu veya eski 12. Kolordu çevresinden sızan bir fısıltı Cumhurbaşkanının masasına ulaşıyor. Resmî kalp krizi raporundaki saat ve ilaç çelişkisi ilk kez somutlaşıyor.",
-      2: "TIRMANMA AŞAMASI: Çelişkili rapor kabine ve Meclis kulislerine sızmaya başlıyor; muhalefet (ABP/MBC) veya parti içi hizipler araştırma komisyonu baskısı kuruyor. İzler hem sürgündeki Mantro çevresine hem de arşiv mührüne dokunuyor.",
-      3: "KIRILMA & HESAPLAŞMA AŞAMASI: Demirhan'ın ölüm dosyası artık saklanamaz bir rejim sınavına dönüşüyor. Cumhurbaşkanı hakikati, devlet selametini ve kendi koltuğunun meşruiyetini belirleyecek nihai kararı vermek zorunda."
+      1: "Köşk tabibinin imzasız notu masaya gelir: yardım çağrısının saati resmî raporla uyuşmuyor.",
+      2: "Muhalefet araştırma komisyonu ister; o geceyi bilen biri olduğu sezilir.",
+      3: "Cumhurbaşkanı soruşturma açmak, dosyayı mühürlemek ya da Genelkurmay Başkanı Kaya ile gizlice anlaşıp onu emekliye ayırmak arasında kalır."
     },
     stances: [
-      { id: 'sorusturma', label: 'Bağımsız Soruşturma' },
-      { id: 'muhur', label: 'Devlet Selameti / Mühür' },
-      { id: 'tasfiye', label: 'Kulis & Kabine Hesaplaşması' }
+      { id: 'sorusturma', label: "Soruşturma Aç", t: { sadik: -1, nefes: 0, kriz: -1 } },
+      { id: 'muhur', label: "Dosyayı Mühürle", t: { sadik: 1, nefes: 0, kriz: 1 } },
+      { id: 'anlasma', label: "Kaya ile Anlaş", t: { sadik: 1, nefes: 1, kriz: 1 } }
     ]
   },
   serona_kiyi: {
@@ -268,16 +268,16 @@ export const STORY_ARC_DEFS = {
     minTurn: 3,
     links: ['gizli_ek', 'hanedan_golgesi'],
     dormantHint: 'Serona ilişkileri gerildiğinde, ambargo/savaş çıktığında veya kuzey baskısı arttığında tetiklenir.',
-    canonBrief: "1961 kış teslimiyetinden beri batıdaki dar kıyı şeridini 1974'te hâlâ işgal altında tutan denizci güç Serona, boğaz imtiyazları ve kıyı devriyeleri üzerinden Paladya'yı sıkıştırıyor. İçeride MBC ve vatansever kesimler baskı kurarken kuzeyde Sosyalist Ostovya gelişmeleri izliyor.",
+    canonBrief: "Batı kıyısı on iki yıldır Serona yönetiminde. Kıyı halkı BÖLÜNMÜŞ: kimi dönmek istiyor, kimi artık istemiyor. Cumhurbaşkanının geçmişine göre: gizli boğaz sözü (kriz çözücü), Demirhan’ın ‘olay çıkarma’ talimatı (sadık) ya da milliyetçilere ve tüccarlara verilen çelişkili sözler (yeni nefes) masaya gelir.",
     stageBriefs: {
-      1: "KIVILCIM AŞAMASI: Serona sahil güvenlik gemileri işgal altındaki kıyı şeridi açıklarında Paladya ticaret/balıkçı teknelerini durdurup yeni gümrük ve geçiş dayatması başlatıyor.",
-      2: "TIRMANMA AŞAMASI: Kıyı kasabalarındaki gerilim başkent Palas'ta mitinglere ve Meclis'te sert gensoru çağrılarına dönüşüyor; Serona ültimatom tonunu yükseltirken Ostovya diplomatik fırsat kolluyor.",
-      3: "KIRILMA & HESAPLAŞMA AŞAMASI: Batı kıyısında sıcak temas eşiğine gelindi. Paladya ya askeri caydırıcılıkla statükoyu zorlayacak, ya ağır siyasi bedelli bir kıyı anlaşmasına oturacak ya da büyük güç dengesini yeniden kuracak."
+      1: "Serona devriyesi bir Paladya balıkçı teknesini durdurur; işgal altındaki kıyıda doğmuş bir genç ölür.",
+      2: "Kıyı halkının iki kanadı başkente temsilci gönderir; ikisi de halk adına konuştuğunu söyler.",
+      3: "Güç göstermek, geçiş ve çalışma hakkı karşılığı anlaşmak ya da halk oylaması istemek arasında son karar verilir."
     },
     stances: [
-      { id: 'caydiricilik', label: 'Askeri Caydırıcılık' },
-      { id: 'muzakere', label: 'Kıyı & Ticaret Müzakeresi' },
-      { id: 'denge', label: 'Çok Taraflı Denge Diplomasisi' }
+      { id: 'guc', label: "Güç Göster", t: { sadik: -1, nefes: 0, kriz: 1 } },
+      { id: 'anlas', label: "Anlaşma Yap", t: { sadik: 1, nefes: 0, kriz: 1 } },
+      { id: 'oylama', label: "Halk Oylaması İste", t: { sadik: -1, nefes: -1, kriz: -1 } }
     ]
   },
   gizli_ek: {
@@ -288,16 +288,16 @@ export const STORY_ARC_DEFS = {
     minTurn: 4,
     links: ['serona_kiyi', 'hanedan_golgesi', 'demirhan_dosyasi'],
     dormantHint: 'Basın serbestisi, MBC gerilimi, düşük meşruiyet veya dış propaganda baskısıyla alevlenir.',
-    canonBrief: "Dış güçlerin 'Palad diye bir millet yok' propagandasına karşı başlatılan köken araştırmasının 1. kısmı (Cerpi kökeni) yayımlanmış, ancak 'saf soyun az kaldığını' belgeleyen 2. kısım Devlet Arşivine 'Gizli Ek' olarak mühürlenmişti. Şimdi bu mühürlü ekten sayfalar sızıyor.",
+    canonBrief: "Köken araştırması Cerpi bağını zayıf, Ostovya ve Serona karışımını güçlü bulmuştu. Demirhan yayımlanan ilk kısmı değiştirtti. Mühürlü ekte ekip başkanının itiraz mektubu ve Demirhan’ın el yazısı notu var. (TASLAK) Sızdıran, itibarsızlaştırılan tarihçinin kızıdır ve babasının adını geri istiyor.",
     stageBriefs: {
-      1: "KIVILCIM AŞAMASI: Devlet Arşivi'ndeki mühürlü 'Gizli Ek'in fotokopileri başkentte bir gazeteciye veya akademik çevreye ulaşıyor. Henüz kamuoyu bilmiyor ama istihbarat alarm veriyor.",
-      2: "TIRMANMA AŞAMASI: Sızıntı dış basına (Serona/Ostovya propaganda kanalları) ve Meclis'te MBC (Cerpi Milliyetçileri) ile ABP kulislerine düşüyor. Sokakta kimlik tartışması ve yurttaşlık gerilimi tırmanıyor.",
-      3: "KIRILMA & HESAPLAŞMA AŞAMASI: Gizli Ek artık Cumhuriyetin kurucu kimlik tezini doğrudan sınıyor. Cumhurbaşkanı 'yurttaşlık cumhuriyeti' ekseninde yüzleşmek, arşivi sertçe kapatmak ya da milliyetçi-muhafazakâr yeni bir sentez kurmak arasında kalıyor."
+      1: "Bir gazeteciye tek sayfa ulaşır: itiraz mektubunun ilk yarısı. Gerçekliği belirsizdir.",
+      2: "Serona radyosu haberi alır; MBC, Ahd-i Birlik ve KRP farklı yönlere savrulur.",
+      3: "Demirhan’ın notu ortaya çıkmak üzeredir; belgeyi sahte ilan etmek, her şeyi açıklamak ya da yeni bir ortak anlatı kurmak gerekir."
     },
     stances: [
-      { id: 'ortbas', label: 'Arşivi Mühürle / Örtbas' },
-      { id: 'seffaf', label: 'Yurttaşlık & Şeffaf Yüzleşme' },
-      { id: 'manevra', label: 'Meclis & Kimlik Manevrası' }
+      { id: 'sahte', label: "Sahte İlan Et", t: { sadik: 1, nefes: 1, kriz: 1 } },
+      { id: 'acikla', label: "Her Şeyi Açıkla", t: { sadik: -1, nefes: -1, kriz: -1 } },
+      { id: 'anlati', label: "Yeni Anlatı Kur", t: { sadik: 0, nefes: 1, kriz: 0 } }
     ]
   },
   hanedan_golgesi: {
@@ -308,21 +308,21 @@ export const STORY_ARC_DEFS = {
     minTurn: 5,
     links: ['demirhan_dosyasi', 'serona_kiyi', 'gizli_ek'],
     dormantHint: 'Ekonomik sıkışma, istikrar düşüşü, Mantro gerilimi veya Demirhan dosyasının ısınmasıyla ortaya çıkar.',
-    canonBrief: "7 Mart 1962'de Mantro'ya sürülen eski Palas Hanedanı, Demirhan'ın ani vefatı sonrası doğan güç boşluğunda sürgün ağlarını yeniden harekete geçiriyor. Demirhan'ın hazineye bağışladığı eski hanedan varlıkları, sermaye çevreleri ve nostaljik klikler üzerinden Palas'a gölge düşüyor.",
+    canonBrief: "Mantro’ya sürülen hanedandan Prenses Leyla samimidir: taht istemez, hasta Kral’ın ülkesinde ölmesini ister. Çevresindeki ağ bunu kendi çıkarı için kullanır; Leyla kontrolü kaybetmektedir. Demirhan’ın öldüğü gecenin tanığı Nedim Efendi de Kral’ın dönmesini ister ve susmasının karşılığı olarak bunu ima eder. Leyla bu baskıdan habersizdir.",
     stageBriefs: {
-      1: "KIVILCIM AŞAMASI: Mantro üzerinden Palas'taki bazı iş insanlarına ve eski saray bürokratlarına ulaşan şifreli mektuplar ve bağış ağları tespit ediliyor.",
-      2: "TIRMANMA AŞAMASI: Sürgündeki prens/hanedan sözcüsü yabancı basına '1962 mülk gaspı ve Demirhan sonrası belirsizlik' üzerine demeç veriyor; içeride muhafazakâr ve sermaye çevrelerinde fısıltı büyüyor.",
-      3: "KIRILMA & HESAPLAŞMA AŞAMASI: Hanedan ağı hem dış destekli (Serona/Mantro çevreleri) bir lobi hamlesine hem de içeride rejim meşruiyetini hedef alan organize bir krize dönüşüyor. Cumhuriyetin kesin tavrı belirleniyor."
+      1: "Leyla özel bir mektup yazar: babası ölüyor; bir uçak, bir ev, sessiz bir mezar ister.",
+      2: "Mektup basına sızar; savaşı yaşayanlar öfkelenir, muhafazakârlar merhamet ister. Nedim Efendi sessizce hatırlatır.",
+      3: "Dönüşe izin vermek, reddetmek ya da hak iddialarından vazgeçme şartıyla izin vermek gerekir."
     },
     stances: [
-      { id: 'istihbarat', label: 'Örtülü İstihbarat Operasyonu' },
-      { id: 'diplomasi', label: 'Mantro ile Diplomatik Pazarlık' },
-      { id: 'teshir', label: 'Açık Teşhir & Cumhuriyet Savunusu' }
+      { id: 'izin', label: "Dönüşe İzin Ver", t: { sadik: 0, nefes: 0, kriz: 1 } },
+      { id: 'red', label: "Reddet", t: { sadik: 1, nefes: 0, kriz: 0 } },
+      { id: 'sart', label: "Şartlı İzin", t: { sadik: -1, nefes: -1, kriz: -1 } }
     ]
   }
 };
 
-export const PALADYA_WORLD_LORE = 'RESMİ TARİHÇE: Yüzyıllar önce Cerpi\'dan göç eden savaşçı topluluk Paladya\'da pek çok halkla kaynaştı. Palas Hanedanlığı 1950\'lerde kuzeyde Ostovya\'nın ideolojik sızması ve batıda Serona\'nın Boğaz imtiyazları arasında sıkışınca "kutsal egemenlik" gururuyla ve "asla birleşemezler" yanılgısıyla iki güce birden kafa tuttu. 1956 sonbaharında Ostovya–Serona geçici ittifakı 4,5 yıllık yıkıcı savaş açtı; yaşlı Palas Kralı ağır teslimiyet antlaşması imzalayınca halk isyan etti. Kral\'ın yeğeni ve 12. Kolordu Komutanı Tuğgeneral Demirhan hanedan içi kopuş başlatıp halk milisleri, kalan Palas sermayesi ve yerleşik inançlarla 1 yıllık bağımsızlık savaşı verdi; toprakların çoğu kurtarıldı ancak batıdaki bir kısım Serona\'da kaldı. 7 Mart 1962\'de Paladya kuruldu; Demirhan ve çekirdek ailesi hariç Palas Hanedanı Mantro\'ya sürgün edildi, Demirhan hanedan mal varlığını kendi isteğiyle hazineye devretti. Savaş komutanlarının bir kısmı siyasete atıldı, bir kısmı orduda kaldı (Genelkurmay Başkanı Orgeneral Kaya da 1961 komutanlarındandır). 1962 sonrası Ostovya ve Serona\'nın "Palad diye bir millet yok" baskısına karşı Demirhan köken araştırmaları fonladı; çoğu fiyasko olsa da sekülerlerin devlete bağlılığı güçlendi. Son raporun ilk kısmı (Cerpi kökleri doğrulandı) yayımlandı, ikinci kısmı (saf soy neredeyse kalmadı) devlet arşivinde GİZLİ EK olarak mühürlendi. Demirhan kişi merkezli toplum inşasına yönelince toplum 3 kimlik kampına bölündü: (1) Demirhan/yurttaşlık çizgisi (KRP), (2) Tanrı\'nın yeryüzündeki temsilcisi olma misyonu (Ahd-i Birlik / dindarlar), (3) Cerpi savaşçı soyu (MBC). Ocak 1974\'te 50\'li yaşlardaki Demirhan kalp krizinden zamansız öldü; yerine Palas döneminde eğitim almış, genç yaşta bürokraside hızla yükselmiş yeni lider geçti.';
+export const PALADYA_WORLD_LORE = 'RESMİ TARİHÇE: Yüzyıllar önce Cerpi\'dan göç eden savaşçı topluluk Paladya\'da pek çok halkla kaynaştı. Palas Hanedanlığı 1950\'lerde kuzeyde Ostovya\'nın ideolojik sızması ve batıda Serona\'nın Boğaz imtiyazları arasında sıkışınca "kutsal egemenlik" gururuyla ve "asla birleşemezler" yanılgısıyla iki güce birden kafa tuttu. 1956 sonbaharında Ostovya–Serona geçici ittifakı 4,5 yıllık yıkıcı savaş açtı; yaşlı Palas Kralı ağır teslimiyet antlaşması imzalayınca halk isyan etti. Kral\'ın yeğeni ve 12. Kolordu Komutanı Tuğgeneral Demirhan hanedan içi kopuş başlatıp halk milisleri, kalan Palas sermayesi ve yerleşik inançlarla 1 yıllık bağımsızlık savaşı verdi; toprakların çoğu kurtarıldı ancak batıdaki bir kısım Serona\'da kaldı. 7 Mart 1962\'de Paladya kuruldu; Demirhan ve çekirdek ailesi hariç Palas Hanedanı Mantro\'ya sürgün edildi, Demirhan hanedan mal varlığını kendi isteğiyle hazineye devretti. Savaş komutanlarının bir kısmı siyasete atıldı, bir kısmı orduda kaldı (Genelkurmay Başkanı Orgeneral Kaya da 1961 komutanlarındandır). 1962 sonrası Ostovya ve Serona\'nın "Palad diye bir millet yok" baskısına karşı Demirhan köken araştırmaları fonladı; çoğu fiyasko olsa da sekülerlerin devlete bağlılığı güçlendi. Son raporun ilk kısmı (Cerpi kökleri doğrulandı) yayımlandı, ikinci kısmı devlet arşivinde GİZLİ EK olarak mühürlendi. Demirhan kişi merkezli toplum inşasına yönelince toplum 3 kimlik kampına bölündü: (1) Demirhan/yurttaşlık çizgisi (KRP), (2) Tanrı\'nın yeryüzündeki temsilcisi olma misyonu (Ahd-i Birlik / dindarlar), (3) Cerpi savaşçı soyu (MBC). Ocak 1974\'te 50\'li yaşlardaki Demirhan kalp krizinden zamansız öldü; yerine Palas döneminde eğitim almış, genç yaşta bürokraside hızla yükselmiş yeni lider geçti.';
 
 export const INTRO_CINEMATIC_VIDEO = "https://cdn.jsdelivr.net/gh/Bafu-21/Paladya1974@main/paladya_1974_acilis_hafif.mp4";
 export const PROLOGUE_CHAPTERS = [
@@ -527,18 +527,21 @@ export const PROLOGUE_CHAPTERS = [
     choices: [
       {
         label: 'Sadık ve Güvenilir Olduğun İçin',
+        why: 'sadik',
         title: 'Devlet geleneğine bağlılığınla düzeni koruyacağına inandı',
         sub: 'İktidar tabanı ve memurlar sana güveniyor; muhalefet ise seni eski düzenin devamı görür.',
         effects: { legitimacy: 5, voters: { stateEmployees: 5, conservatives: 4, liberals: -3 } }
       },
       {
         label: 'Yeni Bir Nefes Olduğun İçin',
+        why: 'nefes',
         title: 'Bölünmüş toplumu ancak genç bir reformcu birleştirebilir dedi',
         sub: 'Değişim isteyenler umutlu; eski kadrolar ise adımlarını yakından izliyor.',
         effects: { sp: 2, voters: { liberals: 5, youth: 5, conservatives: -3 } }
       },
       {
         label: 'Krizleri Çözdüğün İçin',
+        why: 'kriz',
         title: 'Yaklaşan ekonomik fırtınayı yönetecek en keskin akıl sensin dedi',
         sub: 'Piyasalar ve orta sınıf sana kredi açıyor; siyasi tabanın ise daha kırılgan.',
         effects: { tech: 1.5, prestige: 4, voters: { capitalists: 4, middle: 4 } }
@@ -546,7 +549,24 @@ export const PROLOGUE_CHAPTERS = [
     ]
   },
   {
+    year: 'Ocak 1974 • O Gece',
+    title: 'Çalışma Odası',
+    bg: 9,
+    secret: true,
+    story: why => ({
+      sadik: 'Gece yarısını geçti; odada yalnızsınız. Geçen hafta sınamak için önüne yanlış olduğunu bildiği bir kararname koymuş, sen itirazsız uygulamışsın. “On iki yılda bana bir kez bile hayır demedin. Ben ölünce kime evet diyeceksin?”',
+      nefes: 'Gece yarısını geçti; odada yalnızsınız. Aynı hafta dindarlara, milliyetçilere ve reformculara çelişen sözler verdiğini öğrenmiş. “Seni kimsenin adamı değilsin diye seçtim. Meğer herkesin adamıymışsın.”',
+      kriz: 'Gece yarısını geçti; odada yalnızsınız. 1973 kışındaki yakıt krizini Serona’ya gizli bir boğaz sözü vererek çözdüğünü öğrenmiş. “Sen yangın söndürmeyi biliyorsun. Ev yapmayı bilmiyorsun.”'
+    }[why] || '') + ' İlk kez ona karşı çıkıyorsun. Cümlenin ortasında eli göğsüne gidiyor ve koltuğa çöküyor.',
+    choices: [
+      { label: 'Hemen Aradın', night: 'cagirdi', title: 'Telefona sarılıp yardım çağırdın', sub: 'Son sözünü ise kimseye söylemedin.', effects: {} },
+      { label: 'Duraksadın', night: 'duraksadi', title: 'Bir an bekledin, sonra çağırdın', sub: 'O anın kaç dakika sürdüğünü bilmiyorsun.', effects: {} },
+      { label: 'Odayı Toparladın', night: 'toparladi', title: 'Önce odayı toparladın, sonra çağırdın', sub: 'Konuşulanların duyulmasını istemedin.', effects: {} }
+    ]
+  },
+  {
     year: 'Ocak 1974 • 42 Yaş',
+    bg: 8,
     title: 'Büyük Sorumluluk',
     story: 'İktidar partisinin son seçimde meclis çoğunluğunu kıl payı kaybetmesinin hemen ardından, kurucu lider Demirhan geçirdiği ani kalp kriziyle hayata veda etti. Anayasa gereği artık Cumhurbaşkanı sensin. Meclis kürsüsünden Paladya halkına ilk sözün ne olacak?',
     choices: [
@@ -591,7 +611,8 @@ export const PROLOGUE_BG_IMAGES = [
   "https://cdn.jsdelivr.net/gh/Bafu-21/Paladya1974@main/prolog_6_1966_gizli_dosya.jpg",
   "https://cdn.jsdelivr.net/gh/Bafu-21/Paladya1974@main/prolog_7_1969_toplum.jpg",
   "https://cdn.jsdelivr.net/gh/Bafu-21/Paladya1974@main/prolog_8_1972_secim.jpg",
-  "https://cdn.jsdelivr.net/gh/Bafu-21/Paladya1974@main/prolog_9_1974_sorumluluk.jpg"
+  "https://cdn.jsdelivr.net/gh/Bafu-21/Paladya1974@main/prolog_9_1974_sorumluluk.jpg",
+  "https://cdn.jsdelivr.net/gh/Bafu-21/Paladya1974@main/prolog_o_gece.jpg"
 ];
 
 
