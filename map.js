@@ -1,3 +1,4 @@
+import { inTruce } from './state.js';
 /**
  * PALADYA 1974 — Organik Bölge Haritası Çizimi, Diplomasi ve İstihbarat Panelleri
  * NOT: harita_deniz_dokusu.jpg CDN üzerinden crossorigin='anonymous' ile yüklenir.
@@ -1093,7 +1094,7 @@ export function applyNegotiationOutcome(m, outcome) {
       st.hadUltimatum = true;
       pushEvent(date, `${def.fullName}, Paladya ültimatomunu reddetti!`);
       const bold = nId === 'ostovya' || nId === 'kaldor' || st.militaryPower >= state.macro.militaryPower * 0.90;
-      if (isNationAlive(nId) && !st.atWar && bold && st.relation <= -40 && Math.random() < 0.30) {
+      if (isNationAlive(nId) && !st.atWar && !inTruce(nId) && bold && st.relation <= -40 && Math.random() < 0.30) {
         st.atWar = true; st.treaties = []; st.relation = -100;
         syncProvinceGarrisonsForNation('player', state.macro.militaryPower);
         pushEvent(date, `${def.fullName}, Paladya'nın ültimatomuna savaş ilan ederek karşılık verdi!`);
@@ -1317,6 +1318,8 @@ export function handleDiplomaticAction(nId, action) {
     if (st.atWar) { showToast('Savaş halindeyken önce Barış Konferansı açmalısın.', 'rose'); return; }
     if (action === 'energy' && !['ostovya', 'sarmatya'].includes(nId)) { showToast('Sadece Ostovya veya Sarmatya enerji ihraç eder.', 'sky'); return; }
     sfxClick();
+    const need = { trade: -10, nap: -25, alliance: 40, energy: 0 }[action];
+    if (need !== undefined && st.relation < need) { showToast(`Bu anlaşma için ilişki en az ${need} olmalı (şu an ${st.relation}).`, 'rose'); return; }
     openNegotiationModal(nId, action);
     return;
   }

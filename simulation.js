@@ -1,3 +1,5 @@
+import { inTruce } from './state.js';
+import { openNextEvent } from './main.js';
 /**
  * PALADYA 1974 — Simülasyon Motoru
  * Ekonomi, bütçe, SP, politika eğrileri, krizler, yaşayan dünya, savaş ve seçimler.
@@ -181,6 +183,27 @@ export function tickStoryArcsMonthly(turnLogs = []) {
   return `Gizli Gündem: ${chosen.title}`;
 }
 
+const STORY_DIPLOMACY = {
+  'serona_kiyi:guc': { serona: -30 }, 'serona_kiyi:anlas': { serona: 20 }, 'serona_kiyi:oylama': { serona: -10 },
+  'gizli_ek:acikla': { serona: -10, ostovya: -10 }, 'hanedan_golgesi:red': { mantro: -20 }, 'hanedan_golgesi:izin': { mantro: 12 }
+};
+
+function applyStoryDiplomacy(arcId, stage, stance) {
+  const date = formatDate(state.meta.year, state.meta.month);
+  Object.entries(STORY_DIPLOMACY[`${arcId}:${stance}`] || {}).forEach(([id, d]) => {
+    const n = state.world.nations[id];
+    if (n && isNationAlive(id)) n.relation = clamp(n.relation + d, -100, 100);
+  });
+  const serona = state.world.nations.serona;
+  if (arcId === 'serona_kiyi' && stance === 'guc' && stage >= 3 && !serona.atWar && !inTruce('serona') && isNationAlive('serona')) {
+    Object.assign(serona, { atWar: true, treaties: [], relation: -100 });
+    state.world.militaryDirective = { text: 'Serona cephesinde sınırlı taarruz', targetNation: 'serona', targetProvince: null, stance: 'limited' };
+    pushEvent(date, 'Kıyı krizi savaşa dönüştü: Paladya ile Serona savaşta.');
+    showToast('Serona ile savaş başladı!', 'rose');
+    triggerGeopoliticalBacklash('serona', 'war', date);
+  }
+}
+
 export function applyStoryDilemmaResolution(dilemmaObj, choice) {
   if (!dilemmaObj || !dilemmaObj.storyArcId || !STORY_ARC_DEFS[dilemmaObj.storyArcId]) return;
   ensureStoryArcsState(state);
@@ -222,6 +245,7 @@ export function applyStoryDilemmaResolution(dilemmaObj, choice) {
     else if (baseResonance < 0) crossApplied.push(`${ld.title} (${baseResonance})`);
   });
   updateStoryDossiersBadges();
+  applyStoryDiplomacy(dilemmaObj.storyArcId, dilemmaObj.storyStage, choice.stance);
 }
 
 export function getOverallApproval() {
@@ -481,7 +505,7 @@ export function triggerGeopoliticalBacklash(targetId, kind, curDate, turnLogs = 
 
     // If target is in Anti-Paladya Coalition, all coalition members join the war!
     if ((state.world.coalition || []).includes(targetId)) {
-      const allies = state.world.coalition.filter(cid => cid !== targetId && isNationAlive(cid) && !state.world.nations[cid].atWar);
+      const allies = state.world.coalition.filter(cid => cid !== targetId && isNationAlive(cid) && !state.world.nations[cid].atWar && !inTruce(cid));
       if (allies.length) {
         allies.forEach(cid => {
           const cSt = state.world.nations[cid];
@@ -783,7 +807,7 @@ export function buildPersonalEpilogueText() {
   return line;
 }
 
-export function applyCabinetOption(dossierId, optIdx) {
+export function applyCabinetOption(dossierId, optIdx, overrides = {}) {
   const dossiers = state.cabinetAgenda?.dossiers || [];
   const dIdx = dossiers.findIndex(d => d.id === dossierId);
   if (dIdx < 0) return;
@@ -812,7 +836,10 @@ export function applyCabinetOption(dossierId, optIdx) {
     let target = clamp(base + pc.delta, minV, maxV);
     target = Math.round(target / stepV) * stepV;
     target = clamp(Number(target.toFixed(1)), minV, maxV);
-    if (st.active && target === st.value) {
+    if (overrides[p.id] !== undefined) {
+      target = overrides[p.id];
+      if (st.active && target === st.value) return;
+    } else if (st.active && target === st.value) {
       target = clamp(st.value + (pc.delta > 0 ? stepV : -stepV), minV, maxV);
     }
     if (p.track === 'parliament') {
@@ -916,6 +943,56 @@ export function compressAnnualHistory() {
   });
 }
 
+const HARDSHIPS = [
+  ['Orta Anadolu tipi bir deprem iç vilayetleri vurdu', { treasury: -35, stability: -4 }],
+  ['Kuraklık tahıl hasadını düşürdü', { treasury: -18, inflation: 2.2, stability: -2 }],
+  ['Liman işçileri greve gitti, ihracat aksadı', { treasury: -20, gdpGrowth: -0.6 }],
+  ['Dünya petrol fiyatları sıçradı', { treasury: -25, inflation: 2.5 }],
+  ['Sel köprüleri ve tarım arazilerini tahrip etti', { treasury: -25, stability: -3 }],
+  ['Maden ocağında göçük ülkeyi yasa boğdu', { stability: -4, legitimacy: -4 }],
+  ['Ağır bir grip salgını üretimi yavaşlattı', { treasury: -15, gdpGrowth: -0.5, stability: -2 }],
+  ['Döviz piyasasında spekülasyon dalgası başladı', { treasury: -18, inflation: 1.6 }],
+  ['Ana elektrik santralinde arıza: sanayide kesintiler', { gdpGrowth: -0.8, stability: -3 }],
+  ['Sınırda büyük bir kaçakçılık ağı ortaya çıktı', { treasury: -20, legitimacy: -4 }],
+  ['Üniversitelerde harç ve yurt protestoları büyüdü', { stability: -5 }],
+  ['Büyük bir fabrika iflas etti, binlerce işçi açıkta', { gdpGrowth: -0.5, stability: -4, treasury: -20 }]
+];
+
+// 2-3 ayda bir olumsuz olay
+function runHardship(turnLogs) {
+  const m = state.meta;
+  if (m.nextHardshipTurn == null) m.nextHardshipTurn = m.turn + 2;
+  if (m.turn < m.nextHardshipTurn) return;
+  const recent = m.recentHardships || [];
+  const pool = HARDSHIPS.map((_, i) => i).filter(i => !recent.includes(i));
+  const i = pool[Math.floor(Math.random() * pool.length)];
+  const [title, ef] = HARDSHIPS[i];
+  if (ef.treasury) ef.treasury = Math.round(ef.treasury);
+Object.entries(ef).forEach(([k, v]) => { state.macro[k] = Number(((state.macro[k] || 0) + v).toFixed(1)); });
+  m.recentHardships = [...recent, i].slice(-6);
+  m.nextHardshipTurn = m.turn + 2 + Math.floor(Math.random() * 2);
+  const names = { treasury: 'Hazine', inflation: 'Enflasyon', stability: 'İstikrar', legitimacy: 'Meşruiyet', gdpGrowth: 'Büyüme' };
+  const text = `${formatDate(m.year, m.month)}: ${title} (${Object.entries(ef).map(([k, v]) => `${names[k]} ${v > 0 ? '+' : ''}${v}`).join(', ')}).`;
+  turnLogs.push({ type: 'rose', text });
+  pushEvent(formatDate(m.year, m.month), text);
+}
+
+// Dost ülkeler gelir getirir, düşmanlık masraf çıkarır
+function applyRelationEffects(turnLogs) {
+  let money = 0, tension = 0;
+  Object.entries(state.world.nations).forEach(([id, n]) => {
+    if (!isNationAlive(id) || n.atWar) return;
+    if (n.relation >= 40) money += n.relation >= 70 ? 8 : 4;
+    else if (n.relation <= -40) { money -= n.relation <= -70 ? 9 : 5; tension += 1; }
+  });
+  state.macro.treasury = Math.round(state.macro.treasury + money);
+  if (tension >= 2) {
+    state.macro.stability = clamp(state.macro.stability - 1, 5, 100);
+    state.macro.inflation = Number((state.macro.inflation + 0.2 * (tension - 1)).toFixed(1));
+  }
+  if (money && state.meta.month % 3 === 1) turnLogs.push({ type: money > 0 ? 'emerald' : 'amber', text: `Dış ilişkilerin aylık Hazine etkisi: ${money > 0 ? '+' : ''}${money} M$.` });
+}
+
 export function processSingleMonth(turnLogs) {
   state.meta.prevApproval = getOverallApproval();
   const prevInfSnap = Number(state.macro.inflation || 0);
@@ -928,6 +1005,8 @@ export function processSingleMonth(turnLogs) {
   state.meta.mobilizedThisTurn = false;
   state.meta.reinforceCountThisTurn = 0;
   state.world.chatRelDeltaThisTurn = {};
+  runHardship(turnLogs);
+  applyRelationEffects(turnLogs);
 
   // Training pipeline: queued recruits arrive gradually over months
   if (Array.isArray(state.world.pendingRecruits) && state.world.pendingRecruits.length) {
@@ -1247,10 +1326,10 @@ export function processSingleMonth(turnLogs) {
         if (m.corruptionState === 'none') {
           const intComp = interiorMin ? ((interiorMin.competence || 65) / 100) : 0.35;
           // İçişleri Bakanı'nın kendisi yolsuzsa kendi izini gizlemeye çalışır (daha düşük içeriden tespit)!
-          const internalProb = (m.portfolioId === 'interior')
+          const internalProb = ((m.portfolioId === 'interior')
             ? (0.045 + intelPolRatio * 0.08)
-            : (0.07 + intComp * 0.11 + intelPolRatio * 0.07);
-          const directPressProb = 0.035 * pressLeakMult;            // ~%2-%4,7 (daha düşük ihtimal)
+            : (0.07 + intComp * 0.11 + intelPolRatio * 0.07)) * 0.35;
+          const directPressProb = (0.035 * pressLeakMult) * 0.35;            // ~%2-%4,7 (daha düşük ihtimal)
           if (Math.random() < internalProb) {
             m.corruptionState = 'discovered';
             const cMsg = `${curDate} (GİZLİ İSTİHBARAT DOSYASI): İç Güvenlik, ${m.name} (${pDef?.short}) hakkında basına sızmadan ciddi bir yolsuzluk dosyası tespit etti! Defter → Kabine sekmesinden acil karar verin.`;
@@ -1264,7 +1343,7 @@ export function processSingleMonth(turnLogs) {
           }
         } else if (m.corruptionState === 'covered') {
           m.corruptionMonths = (m.corruptionMonths || 0) + 1;
-          const escLeakProb = (0.05 + 0.025 * m.corruptionMonths) * pressLeakMult;
+          const escLeakProb = ((0.05 + 0.025 * m.corruptionMonths) * pressLeakMult) * 0.35;
           if (Math.random() < escLeakProb) {
             m.corruptionState = 'leaked';
             m.coverupExposed = true;
@@ -1448,7 +1527,7 @@ export function processSingleMonth(turnLogs) {
     (state.macro.economyPower * 0.14) + (state.macro.mobilizedReserve || 0) -
     (state.macro.warExhaustion * 220) - (state.macro.treasury < 0 ? 9500 : 0)
   );
-  state.macro.militaryPower = Math.max(12000, Math.round(state.macro.militaryPower + (targetMil - state.macro.militaryPower) * 0.18));
+  state.macro.militaryPower = Math.max(12000, Math.round(state.macro.militaryPower + (targetMil - state.macro.militaryPower) * (anyWarNow && targetMil > state.macro.militaryPower ? 0.08 : 0.18)));
 
   if (state.macro.inflation > 14.5) {
     if (state.voters.poor) state.voters.poor.happiness = clamp(state.voters.poor.happiness - 2, 5, 98);
@@ -1536,9 +1615,15 @@ export function processSingleMonth(turnLogs) {
 
   // 7. Autonomous War Tick
   let warActive = false;
+  const warLogStart = turnLogs.length;
+  const armyBefore = state.macro.militaryPower;
   Object.entries(state.world.nations).forEach(([id, n]) => {
     if (n.atWar) { warActive = true; resolveAutonomousWarTick(id, n, curDate, turnLogs); }
   });
+  if (warActive) {
+    turnLogs.unshift(...turnLogs.splice(warLogStart));
+    showToast(`⚔️ Cephede çatışma: Paladya kaybı ${fmtNum(Math.max(0, armyBefore - state.macro.militaryPower))} asker. Ayrıntı ay raporunda.`, 'rose');
+  }
   const activeWarsForExh = Object.values(state.world.nations).filter(x => x.atWar).length;
   if (warActive) {
     state.macro.warExhaustion = clamp(state.macro.warExhaustion + 2 + activeWarsForExh * 2, 0, 100);
@@ -1555,13 +1640,13 @@ export function processSingleMonth(turnLogs) {
     const stMode = state.world.militaryDirective?.stance || 'defend';
     const isWin = [12, 1, 2].includes(state.meta.month);
     if (stMode === 'offensive') {
-      const orgDrain = 14 + (isWin ? 5 : 0) + Math.max(0, activeWarsForExh - 1) * 4;
-      state.macro.armyOrg = clamp(state.macro.armyOrg - orgDrain, 10, 100);
+      const orgDrain = 3 + (isWin ? 2 : 0);
+      state.macro.armyOrg = clamp(state.macro.armyOrg - orgDrain, Math.min(60, state.macro.armyOrg), 100);
       if (state.macro.armyOrg < 30) {
         turnLogs.push({ type: 'amber', text: `${curDate} (İkmal Yorgunluğu): Cephe organizasyonu %${Math.round(state.macro.armyOrg)} seviyesine düştü! Taarruz yavaşladı; toparlanmak için Savunma duruşuna geçin.` });
       }
     } else if (stMode === 'limited') {
-      state.macro.armyOrg = clamp(state.macro.armyOrg - (isWin ? 7 : 4), 15, 100);
+      state.macro.armyOrg = clamp(state.macro.armyOrg - 1, Math.min(70, state.macro.armyOrg), 100);
     } else {
       state.macro.armyOrg = clamp(state.macro.armyOrg + 14, 15, 100);
     }
@@ -1614,7 +1699,7 @@ export function processSingleMonth(turnLogs) {
       const origSt = state.world.nations[origId];
       pSt.controller = origId;
       pSt.resistance = 0;
-      if (origSt) {
+      if (origSt && !inTruce(origId)) {
         origSt.atWar = true;
         origSt.relation = -100;
         origSt.militaryPower = Math.max(origSt.militaryPower || 0, 14000);
@@ -1975,7 +2060,7 @@ export function runLivingWorldEcosystem(curDate, turnLogs) {
     const targetAiMil = Math.round(n.economyPower * doc * threatMult);
     const stepRate = (n.atWar || inCoalition) ? 0.14 : (hostile || armsRace ? 0.09 : 0.05);
     const milNoise = Math.round((Math.random() - 0.48) * 650);
-    n.militaryPower = Math.max(10000, Math.round(n.militaryPower + (targetAiMil - n.militaryPower) * stepRate + milNoise));
+    n.militaryPower = Math.max(10000, Math.round(n.militaryPower + (targetAiMil - n.militaryPower) * (n.atWar && targetAiMil > n.militaryPower ? 0.06 : stepRate) + milNoise));
   });
 
   // High-threat Coalition preventive war check
@@ -1983,7 +2068,7 @@ export function runLivingWorldEcosystem(curDate, turnLogs) {
   const coalThreshold = state.macro.treasury < -600 ? 50 : 70;
   const coalChance = state.macro.treasury < -600 ? 0.34 : 0.20;
   if ((state.world.threat || 0) >= coalThreshold && state.world.coalition.length >= 2) {
-    const coalReady = state.world.coalition.filter(cid => isNationAlive(cid) && !state.world.nations[cid].atWar);
+    const coalReady = state.world.coalition.filter(cid => isNationAlive(cid) && !state.world.nations[cid].atWar && !inTruce(cid));
     if (coalReady.length >= 2 && Math.random() < coalChance) {
       coalReady.forEach(cid => {
         const cSt = state.world.nations[cid];
@@ -2000,7 +2085,7 @@ export function runLivingWorldEcosystem(curDate, turnLogs) {
     const playerBusyAtWar = Object.values(state.world.nations).some(x => x.atWar);
     const playerWeakened = playerBusyAtWar || state.macro.stability < 45 || state.macro.warExhaustion >= 35 || state.macro.treasury < -450;
     const borderCandidates = Object.entries(state.world.nations).filter(([nid, n]) => {
-      if (!isNationAlive(nid) || n.atWar) return false;
+      if (!isNationAlive(nid) || n.atWar || inTruce(nid)) return false;
       if (n.treaties.includes('nap') || n.treaties.includes('alliance')) return false;
       const sharesBorder = PROVINCE_DEFS.some(p => state.world.provinces[p.id]?.controller === nid && p.adj.some(a => state.world.provinces[a]?.controller === 'player'));
       return sharesBorder;
@@ -2107,7 +2192,7 @@ export function resolveAutonomousWarTick(enemyId, enemy, curDate, turnLogs) {
   const exhaustionMod = 1 - Math.max(0, (state.macro.warExhaustion - 35) * 0.0065);
   const orgVal = state.macro.armyOrg ?? 90;
   const orgMod = orgVal < 30 ? 0.35 : (0.55 + (orgVal / 100) * 0.55);
-  const stanceMult = dir.stance === 'offensive' ? 1.18 : (dir.stance === 'limited' ? 1.03 : 0.88);
+  const stanceMult = dir.stance === 'offensive' ? 1.18 : (dir.stance === 'limited' ? 1.03 : 1.35);
 
   // Technology & military funding quality multipliers
   const milBudget = state.policies.military_spending?.active ? (state.policies.military_spending.value || 40) : 20;
@@ -2140,14 +2225,14 @@ export function resolveAutonomousWarTick(enemyId, enemy, curDate, turnLogs) {
 
   // Realistic asymmetric combat casualties
   const intensity = dir.stance === 'offensive' ? 1.0 : (dir.stance === 'limited' ? 0.62 : 0.34);
-  const attackPenalty = dir.stance === 'defend' ? 0.72 : terrainCasMult;
-  const pLoss = Math.min(Math.round(state.macro.militaryPower * 0.08), Math.round(Math.max(220, enemy.militaryPower * 0.042 * intensity * attackPenalty * (eTechMult / pTechMult))));
-  const eLoss = Math.min(Math.round(enemy.militaryPower * 0.20), Math.round(Math.max(350, perFrontArmy * 0.048 * intensity * (pTechMult / eTechMult))));
+  const attackPenalty = dir.stance === 'defend' ? 0.55 : terrainCasMult;
+  const pLoss = Math.min(Math.round(state.macro.militaryPower * 0.08), Math.round(Math.max(400, enemy.militaryPower * 0.052 * intensity * attackPenalty * (eTechMult / pTechMult))));
+  const eLoss = Math.min(Math.round(enemy.militaryPower * 0.20), Math.round(Math.max(700, perFrontArmy * 0.08 * intensity * (pTechMult / eTechMult))));
   state.macro.militaryPower = Math.max(10000, state.macro.militaryPower - pLoss);
   enemy.militaryPower = Math.max(1200, enemy.militaryPower - eLoss);
 
   // Player advancing on enemy province (gradual 0 -> 100%)
-  if (dir.stance !== 'defend' && ratio > 1.05) {
+  if (dir.stance !== 'defend' && ratio > 0.85) {
     // First push back if enemy was advancing on a player border province
     const threatenedPlayerProv = pProvs.find(pp => (state.world.provinces[pp.id]?.captureProgress || 0) > 0 && state.world.provinces[pp.id]?.capturer === eId);
     if (threatenedPlayerProv) {
@@ -2157,8 +2242,8 @@ export function resolveAutonomousWarTick(enemyId, enemy, curDate, turnLogs) {
       if (tpSt.captureProgress === 0) tpSt.capturer = null;
       turnLogs.push({ type: 'sky', text: `${curDate} (Karşı Taarruz): ${threatenedPlayerProv.name} hattında ${eDef.name} birlikleri geri püskürtüldü (Düşman ilerlemesi: %${Math.round(tpSt.captureProgress)}).` });
     } else {
-      const baseGain = clamp((ratio - 0.92) * 23, 6, 56);
-      const gain = Math.max(4, Math.round(baseGain * terrainSpeed * seasonSpeed * (dir.stance === 'limited' ? 0.72 : 1.0)));
+      const baseGain = clamp((ratio - 0.6) * 55, 22, 70);
+      const gain = Math.max(18, Math.round(baseGain * terrainSpeed * seasonSpeed * (dir.stance === 'limited' ? 0.72 : 1.0)));
       const prevProg = tSt.captureProgress || 0;
       tSt.captureProgress = Math.min(100, prevProg + gain);
       tSt.capturer = 'player';
@@ -2205,7 +2290,13 @@ export function resolveAutonomousWarTick(enemyId, enemy, curDate, turnLogs) {
         turnLogs.push({ type: 'sky', text: `${curDate} (Cephe): ${target.name} hattında ilerleme %${Math.round(prevProg)} → %${Math.round(tSt.captureProgress)}${noteStr} (Paladya -${fmtNum(pLoss)}, ${eDef.name} -${fmtNum(eLoss)}).` });
       }
     }
-  } else if (ratio < 0.88 && pProvs.length > 0) {
+  } else if (dir.stance === 'defend' && ratio > 1.15 && pProvs.some(pp => state.world.provinces[pp.id]?.capturer === eId)) {
+    const held = pProvs.find(pp => state.world.provinces[pp.id]?.capturer === eId);
+    const hSt = state.world.provinces[held.id];
+    hSt.captureProgress = Math.max(0, hSt.captureProgress - 18);
+    if (hSt.captureProgress === 0) hSt.capturer = null;
+    turnLogs.push({ type: 'sky', text: `${curDate} (Savunma): ${held.name} hattında ${eDef.name} geriletildi (%${Math.round(hSt.captureProgress)}) (Paladya -${fmtNum(pLoss)}, ${eDef.name} -${fmtNum(eLoss)}).` });
+  } else if (ratio < (dir.stance === 'defend' ? 1.0 : 0.85) && pProvs.length > 0) {
     // Enemy counterattack: first push back player progress if any, otherwise advance into a player border province
     if ((tSt.captureProgress || 0) > 0 && tSt.capturer === 'player') {
       const pushBack = Math.max(6, Math.round(clamp((1 / Math.max(0.25, ratio) - 0.9) * 20 * seasonSpeed, 8, 36)));
@@ -2219,7 +2310,7 @@ export function resolveAutonomousWarTick(enemyId, enemy, curDate, turnLogs) {
       if (pTarget) {
         const ptSt = state.world.provinces[pTarget.id];
         const pDefSpeed = (pTarget.mtn ? 0.50 : 1.0) * (pTarget.capital ? 0.55 : 1.0) * (1 / (1 + (ptSt.fort || 0) * 0.16)) * seasonSpeed;
-        const eGain = Math.max(4, Math.round(clamp((1 / Math.max(0.25, ratio) - 0.95) * 20, 6, 45) * pDefSpeed));
+        const eGain = Math.max(10, Math.round(clamp((1.5 - ratio) * 40, 18, 60) * pDefSpeed * (dir.stance === 'defend' ? 0.6 : 1)));
         ptSt.captureProgress = Math.min(100, (ptSt.captureProgress || 0) + eGain);
         ptSt.capturer = eId;
         ptSt.ind = Math.max(12, (ptSt.ind || 50) - 2);
@@ -2260,7 +2351,7 @@ export function resolveEspionageOp(mission, curDate, turnLogs) {
     const msg = `${curDate} (Skandal): ${nName} içindeki "${mission.label}" operasyonu ifşa oldu! ${op ? `${op.name} 3 ay deşifre oldu ve ağ -%18 zayıfladı.` : ''}`;
     turnLogs.push({ type: 'rose', text: msg }); pushEvent(curDate, msg);
     const hostileOp = mission.type === 'sabotage' || mission.type === 'fund_opp' || mission.type === 'steal_tech';
-    if (hostileOp && isNationAlive(mission.nationId) && !targetSt.atWar && !targetSt.treaties.includes('alliance') && targetSt.relation <= -55 && targetSt.militaryPower >= state.macro.militaryPower * 0.65 && Math.random() < 0.35) {
+    if (hostileOp && !inTruce(mission.nationId) && isNationAlive(mission.nationId) && !targetSt.atWar && !targetSt.treaties.includes('alliance') && targetSt.relation <= -55 && targetSt.militaryPower >= state.macro.militaryPower * 0.65 && Math.random() < 0.35) {
       targetSt.atWar = true; targetSt.treaties = []; targetSt.relation = -100;
       const wMsg = `${curDate} (Casusluk Savaşı!): ${nName}, ifşa olan gizli operasyonu savaş sebebi sayarak Paladya'ya savaş ilan etti!`;
       turnLogs.push({ type: 'rose', text: wMsg }); pushEvent(curDate, wMsg);
@@ -2532,8 +2623,9 @@ export async function advanceTurns(count) {
     let steps = 0, pauseReason = null;
     for (let i = 0; i < count; i++) {
       steps++;
-      pauseReason = processSingleMonth(logs);
-      if (pauseReason) { sfxAlert(); break; }
+      const reason = processSingleMonth(logs);
+      if (reason) pauseReason = reason;
+      if (state.meta.gameOver || state.meta.pendingDilemma?.final) { sfxAlert(); break; }
     }
 
     if (state.meta.pendingDilemma?.final) {
@@ -2720,17 +2812,11 @@ export async function advanceTurns(count) {
     saveState();
     renderAll();
 
-    if (state.meta.pendingDilemma) {
-      openDilemmaModal(state.meta.pendingDilemma);
-    } else if (state.meta.pendingPersonalEvent) {
-      openPersonalEventModal(state.meta.pendingPersonalEvent);
-    } else if (showLiveReportNow) {
-      const repModal = document.getElementById('modal-report');
-      if (repModal && !repModal.classList.contains('hidden')) {
-        openReportModal(reportTitle, aiBannerHtml + renderTurnLogsHtml(logs));
-      }
-    } else if (pauseReason || logs.length > 0 || count > 1 || aiBannerHtml) {
+    const rep = document.getElementById('modal-report');
+    if (!showLiveReportNow || (rep && !rep.classList.contains('hidden'))) {
       openReportModal(reportTitle, aiBannerHtml + renderTurnLogsHtml(logs));
+    } else {
+      openNextEvent();
     }
     // Proactive Live AI Foreign Leader Diplomatic Telegram (only on calm turns without cabinet/dilemma collision)
     if (!hadSecondaryAIThisTurn && !willRefreshCabinetThisTurn && !state.meta.gameOver && !state.meta.pendingDilemma && !state.meta.pendingPersonalEvent) {

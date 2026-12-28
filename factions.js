@@ -272,7 +272,7 @@ export const STORY_ARC_DEFS = {
     stageBriefs: {
       1: "Serona devriyesi bir Paladya balıkçı teknesini durdurur; işgal altındaki kıyıda doğmuş bir genç ölür.",
       2: "Kıyı halkının iki kanadı başkente temsilci gönderir; ikisi de halk adına konuştuğunu söyler.",
-      3: "Güç göstermek, geçiş ve çalışma hakkı karşılığı anlaşmak ya da halk oylaması istemek arasında son karar verilir."
+      3: "Güç göstermek, geçiş ve çalışma hakkı karşılığı anlaşmak ya da halk oylaması istemek arasında son karar verilir. Güç göstermek Serona’ya savaş açmak demektir ve seçenek metni bunu açıkça söylemelidir."
     },
     stances: [
       { id: 'guc', label: "Güç Göster", t: { sadik: -1, nefes: 0, kriz: 1 } },
@@ -673,41 +673,14 @@ export const NEG_META = {
 
 export const SCREEN_DEPTH = { map: 0, policies: 1, parliament: 2, palace: 2, 'policy-desk': 3 };
 
+export const TUTORIAL_GUIDE = { name: 'Suna Hanım', role: 'Özel Kalem Müdürü' };
 export const ONBOARDING_STEPS = [
-  {
-    key: 'palace',
-    title: 'Köşke Gir ve Kabineyi Tanı',
-    desc: "Demirhan'dan kalan çalışma masasına geç; kabine dosyalarına ve bakanların sadakatine göz at.",
-    cta: 'Köşke Gir',
-    action: () => transitionToScreen('palace')
-  },
-  {
-    key: 'parliament',
-    title: 'Meclis Aritmetiğini Gör',
-    desc: 'KRP 95 sandalyeyle tek başına çoğunluğu kıl payı kaybetti. 200 sandalyeli Meclis dengesini incele.',
-    cta: 'Meclise Git',
-    action: () => transitionToScreen('parliament')
-  },
-  {
-    key: 'policy',
-    title: 'Bütçe ve Politikaları İncele',
-    desc: 'Hazine ve 117 devlet politikası defterde. Siyasi Sermaye harcayarak ilk önceliğini gör.',
-    cta: 'Defteri Aç',
-    action: () => transitionToScreen('policy-desk')
-  },
-  {
-    key: 'map',
-    title: 'İç Deniz Haritasına Bak',
-    desc: 'Kuzeyde Sosyalist Ostovya, batı kıyısında Serona işgali var. Diplomatik tabloyu haritadan kontrol et.',
-    cta: 'Haritayı Aç',
-    action: () => transitionToScreen('map')
-  },
-  {
-    key: 'turn',
-    title: 'İlk Ayı Tamamla (+1 Ay İlerle)',
-    desc: 'Hazır olduğunda İLERLE tuşuna bas; ilk kabine krizi ve Şubat 1974 basını masana gelsin.',
-    cta: 'İlerle (+1 Ay)',
-    action: () => { document.getElementById('btn-next-turn')?.click(); }
-  }
+  { say: 'Sayın Cumhurbaşkanım, ben Suna. Demirhan’ın öldüğü gece sıkıyönetim telaşıyla gazeteler susturuldu ve o emir hâlâ yürürlükte. Bu sabah hiçbir manşet çıkmadı. Basın Evi’ne gidip yayın politikasını standart (yönlendirilen) seviyeye alın.', after: 'Matbaalar yeniden çalışıyor. Basın ne kadar serbestse o kadar çok şey duyarsınız, hoşunuza gitmeyenleri de.', cta: 'Basın Evi', screen: 'policies', landmark: 'press', done: (s) => s.city?.pressStance === 'guided' },
+  { say: 'İlk manşetler sert: “Başkan nerede?” Cumhuriyet Meydanı’na inip halkın karşısına çıkın. Bir Siyasi Sermaye puanı harcar.', after: 'Sizi gördüler. Meydan, öfkeli kesimleri yatıştırır ama sizi de yorar.', cta: 'Meydana git', screen: 'policies', landmark: 'square', done: (s) => s.city?.lastSquareVisitTurn === s.meta.turn },
+  { say: 'Şimdi Köşk’e. Demirhan’ın masası ve kabine sizi bekliyor. Bakanların sadakatine bakmadan kimseye sır vermeyin.', after: 'Köşk’teki eşyalara dokunabilirsiniz; aileniz ve sağlığınız da buradan izlenir.', cta: 'Köşk’e git', screen: 'palace', done: (s, u) => u.activeScreen === 'palace' },
+  { say: 'Dün gece partiniz sandalye hesabı yaptı: tek başınıza çoğunluk yok. Meclis’i görmeden hiçbir yasayı hesaba katmayın.', after: 'Yasalar burada oylanır. Muhalefetle ilişki ve parti disiplini sonucu belirler.', cta: 'Meclis’e git', screen: 'parliament', done: (s, u) => u.activeScreen === 'parliament' },
+  { say: 'Sabah telgrafı: Serona devriyeleri kıyıda hareketli. Haritayı açın ve Serona’yı seçin.', after: 'Diplomasi, istihbarat ve ordu bu masadadır. İlişkiler artık Hazine’ye de yansır.', cta: 'Haritayı aç', screen: 'map', done: (s, u) => u.activeScreen === 'map' && u.selectedNationId === 'serona' },
+  { say: 'Son durak defteriniz. Bütçe açık veriyor ve Hazine dar; gelir ile gideri inceleyin.', after: 'Defter size durumu özetler. Kararın asıl yerini unutmayın: yasa Meclis’te, diplomasi haritada.', cta: 'Defteri aç', screen: 'policy-desk', done: (s, u) => u.activeScreen === 'policy-desk' },
+  { say: 'İlk ayınız hazır. Üst çubuktaki ilerletme düğmesine basın; ay raporunu birlikte okuyacağız.', after: 'Artık ülke sizin. Arada bir kötü haber gelecek; hazırlıklı olun. O geceye dair sorular da gelecek.', done: (s) => s.meta.turn > 1 }
 ];
 

@@ -1,3 +1,4 @@
+import { inTruce } from './state.js';
 /**
  * PALADYA 1974 — Yapay Zeka İstemcisi (API Çağrıları, Kota & Hata Yönetimi)
  * NOT: Kullanıcıya ait kişisel API anahtarı koda gömülü değildir; yalnızca
@@ -337,7 +338,7 @@ KURALLAR:
 
   try {
     const res = await requestLiveAI({
-      prompt,
+      prompt: prompt + `\nDaha önce sunulan başlıklar (benzerini ASLA tekrarlama): ${(state.cabinetAgenda.seenTitles || []).join(' | ') || 'yok'}\nHer dosyada en az bir seçenek şu yürürlükte OLMAYAN politikalardan birini başlatsın: ${POLICY_DEFS.filter(p => !state.policies[p.id]?.active).map(p => p.id).sort(() => Math.random() - 0.5).slice(0, 15).join(', ')}`,
       jsonMode: true,
       ladder: [
         { model: ui.chatModel || 'gemini-helium', thinking: 'MINIMAL', wait: 12000 },
@@ -381,6 +382,16 @@ KURALLAR:
       }))
     }));
 
+    const used = state.cabinetAgenda.usedDrafts || [];
+    validDossiers.forEach(d => {
+      const pool = POLICY_DEFS.filter(p => !state.policies[p.id]?.active && !used.includes(p.id));
+      const p = pool[Math.floor(Math.random() * pool.length)];
+      if (!p) return;
+      used.push(p.id);
+      d.options.push({ title: `Yeni taslak: ${p.name}`, desc: 'Henüz yürürlükte olmayan bu düzenlemeyi başlat.', spCost: 2, policyChanges: [{ id: p.id, delta: p.type === 'tier' ? 1 : 0, track: p.track }], effects: {}, voters: [], outcome: `${p.name} taslağı işleme alındı.` });
+    });
+    state.cabinetAgenda.usedDrafts = used.slice(-20);
+    state.cabinetAgenda.seenTitles = [...(state.cabinetAgenda.seenTitles || []), ...validDossiers.map(d => d.title)].slice(-15);
     if (validDossiers.length > 0) {
       state.cabinetAgenda.dossiers = force
         ? validDossiers
@@ -899,7 +910,7 @@ export async function processChatMessage(userText) {
       showToast(`${nDef.name} ile barış sağlandı!`, 'emerald');
       addTag('✓ Barış İmzalandı');
     }
-    if (ef.declareWar === true && !nSt.atWar) {
+    if (ef.declareWar === true && !nSt.atWar && !inTruce(targetId)) {
       const spSpend = Math.min(state.macro.politicalCapital, 8);
       state.macro.politicalCapital -= spSpend;
       nSt.atWar = true; nSt.treaties = []; nSt.relation = -100;
@@ -929,7 +940,7 @@ export async function processChatMessage(userText) {
         addTag(`⚖ Pazarlık Açık: ${TREATY_LABELS[oType]}`);
       }
     }
-    if (ef.signedTreaty && TREATY_LABELS[ef.signedTreaty] && !nSt.atWar) {
+    if (ef.signedTreaty && TREATY_LABELS[ef.signedTreaty] && !nSt.atWar && nSt.relation >= ({ trade: -10, nap: -25, alliance: 40, energy: 0 }[ef.signedTreaty] ?? -100)) {
       const tType = ef.signedTreaty;
       if (tType === 'energy' && !['ostovya', 'sarmatya'].includes(targetId)) {
         addTag('Enerji anlaşması sadece Ostovya/Sarmatya ile yapılır');
@@ -965,7 +976,7 @@ export async function processChatMessage(userText) {
     let garrisonsDirty = false;
     if (ef.declareWar) {
       const wId = resolveNationId(ef.declareWar);
-      if (wId && state.world.nations[wId] && !state.world.nations[wId].atWar) {
+      if (wId && state.world.nations[wId] && !state.world.nations[wId].atWar && !inTruce(wId)) {
         if (state.macro.politicalCapital >= 8) {
           const wDef = NATION_DEFS[wId];
           state.macro.politicalCapital -= 8;

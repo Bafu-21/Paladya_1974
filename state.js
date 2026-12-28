@@ -145,7 +145,7 @@ export function generateRandomMinister(portfolioId, usedNames, opts = {}) {
     ideology: ideo.id,
     loyalty: clamp(baseLoyalty, 35, 88),
     competence: Math.round(58 + Math.random() * 34),
-    corrupt: Math.random() < 0.035, // Gizli %3,5 yolsuzluk eğilimi (sadakatten bağımsız!)
+    corrupt: Math.random() < 0.012, // Gizli %1,2 yolsuzluk eğilimi (sadakatten bağımsız!)
     corruptionState: 'none',        // 'none' | 'discovered' | 'covered' | 'leaked'
     corruptionMonths: 0,
     coverupExposed: false,
@@ -400,7 +400,7 @@ export function createInitialState() {
   });
 
   const initMacro = {
-    treasury: 680, income: 280, expense: 315, monthlyNet: -35,
+    treasury: 240, income: 280, expense: 315, monthlyNet: -35,
     gdpGrowth: 1.1, inflation: 14.8, unemployment: 11.6,
     industry: 54, energyCost: 72, tech: 46, crime: 41, poverty: 33, healthLvl: 60, eduLvl: 59,
     environment: 52, traffic: 48,
@@ -700,7 +700,7 @@ export function sanitizeLoadedState(s) {
     if (!s.cabinet.negotiationChats || typeof s.cabinet.negotiationChats !== 'object') s.cabinet.negotiationChats = {};
     s.cabinet.ministers.forEach(m => {
       if (typeof m.loyalty !== 'number') m.loyalty = 62;
-      if (typeof m.corrupt !== 'boolean') m.corrupt = Math.random() < 0.035;
+      if (typeof m.corrupt !== 'boolean') m.corrupt = Math.random() < 0.012;
       if (!m.corruptionState) m.corruptionState = 'none';
       if (typeof m.corruptionMonths !== 'number') m.corruptionMonths = 0;
       if (typeof m.ultimatumCooldownTurn !== 'number') m.ultimatumCooldownTurn = 3;
@@ -805,6 +805,8 @@ export function pruneStateForSave(st) {
     st.history.archivedSummaries = st.history.archivedSummaries.slice(0, 30);
   }
 }
+
+export const inTruce = id => state.meta.turn < (state.world.nations[id]?.truceUntilTurn || 0);
 
 export function saveState() {
   try {

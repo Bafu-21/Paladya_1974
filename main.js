@@ -20,6 +20,7 @@ import {
   MINISTER_IDEOLOGIES,
   NATION_DEFS,
   ONBOARDING_STEPS,
+  TUTORIAL_GUIDE,
   PARTY_DEFS,
   PROLOGUE_BG_IMAGES,
   PROLOGUE_CHAPTERS,
@@ -2013,12 +2014,20 @@ export function openDilemmaModal(dilemmaObj) {
       state.meta.pendingDilemma = null;
       state.meta.inactionMonths = 0;
       document.getElementById('modal-dilemma').classList.add('hidden');
+      setTimeout(openNextEvent, 0);
       saveState();
       renderAll();
       showToast(outcomeText, isStory ? 'amber' : 'sky');
     });
   });
   document.getElementById('modal-dilemma').classList.remove('hidden');
+}
+
+// Sırada bekleyen karar ya da kişisel olayı açar
+export function openNextEvent() {
+  if (state.meta.gameOver) return;
+  if (state.meta.pendingDilemma) openDilemmaModal(state.meta.pendingDilemma);
+  else if (state.meta.pendingPersonalEvent) openPersonalEventModal(state.meta.pendingPersonalEvent);
 }
 
 export function openReportModal(title, htmlBody) {
@@ -3195,6 +3204,20 @@ export function renderLedgerRightDossier(container, dossierId) {
     return chips.join('');
   };
 
+  const renderOptSliders = (opt, idx) => (opt.policyChanges || []).map(pc => {
+    const p = POLICY_DEFS.find(x => x.id === pc.id);
+    const st = p && state.policies[p.id];
+    if (!st) return '';
+    const min = p.type === 'tier' ? 0 : p.min;
+    const max = p.type === 'tier' ? p.tiers.length - 1 : p.max;
+    const step = p.type === 'tier' ? 1 : p.step;
+    const base = st.active ? st.value : (p.type === 'tier' ? 0 : p.defaultVal);
+    const val = Math.min(max, Math.max(min, Math.round((base + pc.delta) / step) * step));
+    const from = st.active ? getPolicyDisplayValue(p, st.value) : 'Yürürlükte değil';
+    return `<label class="block px-3 py-1.5 text-[11px] text-[#3f2e1f]"><b>${p.name}:</b> ${from} → <b data-out>${getPolicyDisplayValue(p, val)}</b>
+      <input type="range" class="w-full" data-slide="${idx}" data-pid="${p.id}" min="${min}" max="${max}" step="${step}" value="${val}"></label>`;
+  }).join('');
+
   container.innerHTML = `
     <div class="flex items-start justify-between gap-2 pb-2 border-b ledger-rule shrink-0">
       <div class="flex items-center gap-2 min-w-0">
@@ -3224,6 +3247,7 @@ export function renderLedgerRightDossier(container, dossierId) {
             ${renderOptBadges(opt)}
           </div>
         </button>
+        ${renderOptSliders(opt, idx)}
       `).join('')}
     </div>
   `;
@@ -3231,9 +3255,15 @@ export function renderLedgerRightDossier(container, dossierId) {
   document.getElementById('btn-ledger-back-overview')?.addEventListener('click', () => {
     sfxClick(); ui.ledgerRightMode = 'overview'; renderPolicyLedger();
   });
+  container.querySelectorAll('[data-slide]').forEach(x => x.addEventListener('input', () => {
+    x.dataset.moved = '1';
+    x.parentElement.querySelector('[data-out]').textContent = getPolicyDisplayValue(POLICY_DEFS.find(p => p.id === x.dataset.pid), Number(x.value));
+  }));
   container.querySelectorAll('[data-dossier-opt]').forEach(btn => {
     btn.addEventListener('click', () => {
-      applyCabinetOption(dos.id, Number(btn.dataset.dossierOpt));
+      const over = {};
+      container.querySelectorAll(`[data-slide="${btn.dataset.dossierOpt}"]`).forEach(x => { if (x.dataset.moved) over[x.dataset.pid] = Number(x.value); });
+      applyCabinetOption(dos.id, Number(btn.dataset.dossierOpt), over);
     });
   });
 }
@@ -4772,7 +4802,7 @@ export function updateCityAtmosphere() {
   const label = document.getElementById('city-atmo-label');
 
   if (!atmo) return;
-  const atWar = (state.world?.wars || []).some(w => w.attacker === 'player' || w.defender === 'player');
+  const atWar = Object.values(state.world?.nations || {}).some(n => n.atWar);
   const activeCrises = Object.values(state.crises || {}).filter(c => c && c.active).length;
   const isCrisis = !atWar && (activeCrises >= 2 || (state.macro?.stability || 50) < 42);
   atmo.classList.toggle('atmo-war', atWar);
@@ -4876,109 +4906,57 @@ export function transitionToScreen(targetScreen, direction = null, origin = '50%
 /* =========================================================================
    ÖZEL KALEM — İLK 30 GÜN BRİFİNGİ (ONBOARDING SYSTEM)
    ========================================================================= */
+// Rehberli başlangıç: Suna Hanım
 export function renderOnboardingBriefing() {
   const widget = document.getElementById('onboarding-widget');
-  const panel = document.getElementById('onboarding-panel');
-  const pill = document.getElementById('onboarding-pill');
-  if (!widget || !panel || !pill) return;
-
-  const ob = ensureOnboardingState();
-  const menuVisible = !document.getElementById('main-menu-overlay')?.classList.contains('hidden');
-  const introVisible = !document.getElementById('modal-intro-cinematic')?.classList.contains('hidden');
-  const prologueVisible = !document.getElementById('modal-prologue')?.classList.contains('hidden');
-
-  if (!ob || ob.dismissed || !state.meta.prologueDone || menuVisible || introVisible || prologueVisible) {
-    widget.classList.add('hidden');
-    return;
+  if (!widget) return;
+  if (!state.meta.tutorial) {
+    const fresh = (state.meta.turn || 1) === 1;
+    state.meta.tutorial = { step: 0, active: fresh };
+    if (fresh) state.city.pressStance = 'strict';
   }
-
+  const t = state.meta.tutorial;
+  const step = ONBOARDING_STEPS[t.step];
+  if (!t.active || !step || state.meta.gameOver) { widget.classList.add('hidden'); return; }
+  const done = step.done(state, ui);
   widget.classList.remove('hidden');
-  const doneCount = ONBOARDING_STEPS.filter(s => ob.steps[s.key]).length;
-  const totalCount = ONBOARDING_STEPS.length;
-  const allDone = doneCount >= totalCount;
-
-  const pillCount = document.getElementById('onboarding-pill-count');
-  if (pillCount) pillCount.textContent = `${doneCount}/${totalCount}`;
-
-  if (ob.minimized) {
-    panel.classList.add('hidden');
-    pill.classList.remove('hidden');
-    if (window.lucide) lucide.createIcons();
-    return;
-  }
-
-  pill.classList.add('hidden');
-  panel.classList.remove('hidden');
-
-  const countEl = document.getElementById('onboarding-progress-count');
-  const barEl = document.getElementById('onboarding-progress-bar');
-  const doneBanner = document.getElementById('onboarding-done-banner');
-  if (countEl) countEl.textContent = `${doneCount}/${totalCount}`;
-  if (barEl) barEl.style.width = `${Math.round((doneCount / totalCount) * 100)}%`;
-  if (doneBanner) doneBanner.classList.toggle('hidden', !allDone);
-
-  const listEl = document.getElementById('onboarding-steps-list');
-  if (listEl) {
-    const firstPendingIdx = ONBOARDING_STEPS.findIndex(s => !ob.steps[s.key]);
-    listEl.innerHTML = ONBOARDING_STEPS.map((s, idx) => {
-      const done = !!ob.steps[s.key];
-      const isCurrent = !done && idx === firstPendingIdx;
-      return `
-        <div class="flex items-start gap-2.5 p-2 rounded-xl border transition ${
-          done
-            ? 'bg-emerald-50/70 border-emerald-200/80 opacity-80'
-            : isCurrent
-              ? 'bg-amber-50/95 border-[#b89563] shadow-xs'
-              : 'bg-white/75 border-[#e2d4ba]'
-        }">
-          <div class="mt-0.5 w-5 h-5 rounded-full flex items-center justify-center shrink-0 text-[10px] font-mono-num font-bold ${
-            done ? 'bg-emerald-600 text-white' : isCurrent ? 'bg-[#881337] text-amber-50' : 'bg-[#e6d7bd] text-[#5c3d22]'
-          }">${done ? '✓' : idx + 1}</div>
-          <div class="flex-1 min-w-0">
-            <div class="text-[11.5px] font-bold leading-tight ${done ? 'line-through text-emerald-900' : 'text-[#24180e]'}">${s.title}</div>
-            ${isCurrent ? `<div class="text-[10.5px] text-[#5c4028] leading-snug mt-0.5">${s.desc}</div>` : ''}
-          </div>
-          ${!done ? `<button type="button" data-ob-go="${s.key}" class="shrink-0 px-2 py-1 rounded-lg text-[10px] font-bold cursor-pointer transition ${
-            isCurrent
-              ? 'bg-[#881337] hover:bg-[#9f1239] text-amber-50'
-              : 'bg-[#f1e5ce] hover:bg-[#e5d2b0] text-[#4a311a]'
-          }">${s.cta}</button>` : ''}
-        </div>
-      `;
-    }).join('');
-  }
-  if (window.lucide) lucide.createIcons();
+  widget.innerHTML = `<div class="pointer-events-auto w-[320px] max-w-[calc(100vw-24px)] rounded-xl border border-amber-900/40 bg-[#fdf9f0] text-[#3f2e1f] shadow-xl p-3">
+    <div class="flex items-center gap-2 mb-2">
+      <div class="w-9 h-9 rounded-full bg-[#881337] text-amber-50 flex items-center justify-center font-bold">${TUTORIAL_GUIDE.name[0]}</div>
+      <div class="flex-1"><div class="text-xs font-extrabold">${TUTORIAL_GUIDE.name}</div><div class="text-[10px] opacity-70">${TUTORIAL_GUIDE.role} • ${t.step + 1}/${ONBOARDING_STEPS.length}</div></div>
+      <button type="button" data-tut="skip" class="text-[10px] underline cursor-pointer">Atla</button>
+    </div>
+    <p class="text-xs leading-relaxed">${done ? step.after : step.say}</p>
+    ${done ? '<button type="button" data-tut="next" class="mt-2 px-3 py-1.5 rounded-lg bg-emerald-700 text-white text-[11px] font-bold cursor-pointer">Devam</button>'
+      : step.cta ? `<button type="button" data-tut="go" class="mt-2 px-3 py-1.5 rounded-lg bg-[#881337] text-amber-50 text-[11px] font-bold cursor-pointer">${step.cta}</button>` : ''}
+  </div>`;
+  t.shownDone = done;
 }
 
 export function initOnboardingEvents() {
-  document.getElementById('btn-onboarding-min')?.addEventListener('click', () => {
+  const widget = document.getElementById('onboarding-widget');
+  widget?.addEventListener('click', e => {
+    const act = e.target.closest('[data-tut]')?.dataset.tut;
+    const t = state.meta.tutorial;
+    if (!act || !t) return;
     sfxClick();
-    const ob = ensureOnboardingState();
-    if (ob) { ob.minimized = true; saveState(); renderOnboardingBriefing(); }
+    const step = ONBOARDING_STEPS[t.step];
+    if (act === 'go') {
+      transitionToScreen(step.screen);
+      if (step.landmark) setTimeout(() => openCityLandmark(step.landmark), 700);
+      return;
+    }
+    if (act === 'skip') { t.active = false; state.city.pressStance = 'guided'; }
+    else t.step += 1;
+    saveState();
+    renderAll();
   });
-  document.getElementById('onboarding-pill')?.addEventListener('click', () => {
-    sfxClick();
-    const ob = ensureOnboardingState();
-    if (ob) { ob.minimized = false; saveState(); renderOnboardingBriefing(); }
-  });
-  const dismissFn = () => {
-    sfxClick();
-    const ob = ensureOnboardingState();
-    if (ob) { ob.dismissed = true; saveState(); renderOnboardingBriefing(); }
-  };
-  document.getElementById('btn-onboarding-dismiss')?.addEventListener('click', dismissFn);
-  document.getElementById('btn-onboarding-archive')?.addEventListener('click', dismissFn);
-  document.getElementById('onboarding-steps-list')?.addEventListener('click', e => {
-    const btn = e.target.closest('[data-ob-go]');
-    if (!btn) return;
-    sfxClick();
-    const key = btn.dataset.obGo;
-    const step = ONBOARDING_STEPS.find(s => s.key === key);
-    if (step && typeof step.action === 'function') step.action();
-  });
-  document.getElementById('btn-open-finance')?.addEventListener('click', () => {
-    markOnboardingStep('policy');
-  });
+  // Adım tamamlandığında paneli yenile
+  setInterval(() => {
+    const t = state.meta.tutorial;
+    if (!t?.active || widget.classList.contains('hidden')) return;
+    if (ONBOARDING_STEPS[t.step]?.done(state, ui) !== t.shownDone) renderOnboardingBriefing();
+  }, 500);
 }
 
 export function renderAll() {
@@ -5070,7 +5048,7 @@ export function drawPalasLife() {
   ctx.clearRect(0, 0, w, h);
 
   const t = animTick * 0.016;
-  const atWar = (state.world?.wars || []).some(wr => wr.attacker === 'player' || wr.defender === 'player');
+  const atWar = Object.values(state.world?.nations || {}).some(n => n.atWar);
   const activeCrises = Object.values(state.crises || {}).filter(c => c && c.severity >= 20).length;
   const approval = typeof getOverallApproval === 'function' ? getOverallApproval() : 50;
 
@@ -5653,7 +5631,7 @@ document.getElementById('modal-story-dossiers')?.addEventListener('click', (e) =
   });
 
   // Modals & Utilities
-  const closeReport = () => document.getElementById('modal-report').classList.add('hidden');
+  const closeReport = () => { document.getElementById('modal-report').classList.add('hidden'); openNextEvent(); };
   document.getElementById('btn-ai-bg-report').addEventListener('click', () => {
     if (!ui.latestBgReport) return;
     sfxClick();
