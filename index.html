@@ -531,49 +531,8 @@
     </div>
   </main>
 
-  <!-- ==================== ÖZEL KALEM: İLK 30 GÜN BRİFİNGİ (ONBOARDING) ==================== -->
-  <div id="onboarding-widget" class="hidden fixed bottom-3 left-3 z-40 flex flex-col items-start pointer-events-none">
-    <!-- Expanded Parchment Dossier Card -->
-    <div id="onboarding-panel" class="hidden pointer-events-auto anim-pop mb-2 w-[335px] sm:w-[375px] max-w-[calc(100vw-1.5rem)] game-hud-panel rounded-2xl overflow-hidden border border-[#b89563]">
-      <div class="px-3.5 py-2.5 bg-[#881337] text-amber-50 flex items-center justify-between gap-2">
-        <div class="flex items-center gap-2 min-w-0">
-          <i data-lucide="file-text" class="w-4 h-4 text-amber-300 shrink-0"></i>
-          <div class="min-w-0">
-            <div class="font-display text-xs tracking-wider uppercase font-bold truncate">ÖZEL KALEM — İLK 30 GÜN BRİFİNGİ</div>
-            <div id="onboarding-sub" class="text-[10px] text-amber-200/90 truncate">Ocak 1974 • Devir Teslim Dosyası</div>
-          </div>
-        </div>
-        <div class="flex items-center gap-1 shrink-0">
-          <button id="btn-onboarding-min" type="button" title="Küçült" class="px-1.5 py-0.5 rounded bg-black/20 hover:bg-black/35 text-[10px] font-bold text-amber-100 cursor-pointer transition">Küçült</button>
-          <button id="btn-onboarding-dismiss" type="button" title="Brifingi Kapat" class="p-1 rounded hover:bg-black/25 text-amber-200 hover:text-white cursor-pointer transition"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
-        </div>
-      </div>
-
-      <div class="px-3.5 pt-2.5 pb-2 bg-[#faf4e8]/90 border-b border-[#d9c39e]/60">
-        <div class="flex items-center justify-between text-[10.5px] font-semibold text-[#5c3d22] mb-1">
-          <span id="onboarding-progress-label">Göreve Başlangıç Adımları</span>
-          <span id="onboarding-progress-count" class="font-mono-num font-bold text-[#881337]">0/5</span>
-        </div>
-        <div class="w-full h-1.5 bg-[#e6d7bd] rounded-full overflow-hidden">
-          <div id="onboarding-progress-bar" class="h-full bg-[#881337] transition-all duration-300" style="width:0%"></div>
-        </div>
-      </div>
-
-      <div id="onboarding-steps-list" class="p-2.5 space-y-1.5 max-h-[46vh] overflow-y-auto bg-[#fdf9f0]/95 text-[#24180e]"></div>
-
-      <div id="onboarding-done-banner" class="hidden px-3.5 py-2.5 bg-emerald-50 border-t border-emerald-200 text-[11px] text-emerald-900 flex items-center justify-between gap-2">
-        <span class="leading-snug"><strong>Devir teslim tamamlandı.</strong> Paladya'nın kaderi artık sizin kararlarınızda.</span>
-        <button id="btn-onboarding-archive" type="button" class="shrink-0 px-2.5 py-1 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white text-[10.5px] font-bold cursor-pointer transition">Arşivle</button>
-      </div>
-    </div>
-
-    <!-- Minimized Floating Pill -->
-    <button id="onboarding-pill" type="button" class="hidden pointer-events-auto flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#881337] hover:bg-[#9f1239] text-amber-50 border border-amber-300/60 shadow-lg text-xs font-bold cursor-pointer transition">
-      <i data-lucide="file-text" class="w-3.5 h-3.5 text-amber-300 shrink-0"></i>
-      <span>İlk 30 Gün Brifingi</span>
-      <span id="onboarding-pill-count" class="px-1.5 py-0.2 rounded-full bg-black/25 font-mono-num text-[10px] text-amber-200">0/5</span>
-    </button>
-  </div>
+  <!-- ==================== REHBER (içerik main.js tarafından çizilir) ==================== -->
+  <div id="onboarding-widget" class="hidden fixed bottom-3 left-3 z-40 flex flex-col items-start pointer-events-none"></div>
 
   <!-- ==================== PERSISTENT BOTTOM-RIGHT AI CHAT DRAWER (LIGHT THEME) ==================== -->
   <div class="fixed bottom-3 right-3 z-40 flex flex-col items-end">

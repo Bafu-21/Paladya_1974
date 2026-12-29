@@ -4924,6 +4924,7 @@ function applyTutorialFocus() {
   const step = on ? ONBOARDING_STEPS[t.step] : null;
   const known = new Set(['policies', ...ONBOARDING_STEPS.slice(0, (t?.step || 0) + 1).map(x => x.screen)]);
   document.querySelectorAll('.quick-nav-btn[data-nav-screen]').forEach(b => { b.style.display = !on || known.has(b.dataset.navScreen) ? '' : 'none'; });
+  ['btn-city-open-palace', 'btn-city-enter-parl', 'btn-city-leave-map'].forEach(id => { const b = document.getElementById(id); if (b) b.style.display = on ? 'none' : ''; });
   const next = document.getElementById('btn-next-turn');
   if (next) next.style.visibility = !on || step?.advance ? '' : 'hidden';
   document.querySelectorAll('.city-hotspot').forEach(h => {
