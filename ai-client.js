@@ -341,8 +341,8 @@ KURALLAR:
       prompt: prompt + `\nDaha önce sunulan başlıklar (benzerini ASLA tekrarlama): ${(state.cabinetAgenda.seenTitles || []).join(' | ') || 'yok'}\nHer dosyada en az bir seçenek şu yürürlükte OLMAYAN politikalardan birini başlatsın: ${POLICY_DEFS.filter(p => !state.policies[p.id]?.active).map(p => p.id).sort(() => Math.random() - 0.5).slice(0, 15).join(', ')}`,
       jsonMode: true,
       ladder: [
-        { model: ui.chatModel || 'gemini-helium', thinking: 'MINIMAL', wait: 12000 },
-        { model: 'gemini-3.5-flash-lite', thinking: 'MINIMAL', wait: 10000 }
+        { model: ui.chatModel || 'gemini-helium', thinking: 'MINIMAL', wait: 40000 },
+        { model: 'gemini-3.5-flash-lite', thinking: 'MINIMAL', wait: 35000 }
       ],
       validate: raw => {
         const p = parseJsonResponse(raw);
@@ -402,7 +402,7 @@ KURALLAR:
       }
       saveState();
     } else {
-      ui.cabinetError = 'Bakanlık dosyaları şu an hazırlanamadı. Tekrar deneyin.';
+      ui.cabinetError = `Bakanlık dosyaları hazırlanamadı: ${String(res.error || 'geçersiz yanıt').slice(0, 160)}`;
     }
   } catch (err) {
     ui.cabinetError = 'Bakanlar Kurulu bağlantısı zaman aşımına uğradı. Tekrar isteyebilirsiniz.';
@@ -1195,7 +1195,7 @@ export function isAppCheckError(err) {
 
 export function isRateLimitError(err) {
   const em = String(err?.message || err || '').toLowerCase();
-  return em.includes('429') || em.includes('quota') || em.includes('resource_exhausted') || em.includes('rate');
+  return /\b429\b|quota|resource_exhausted|rate.?limit|too many requests/.test(em);
 }
 
 export async function fetchAppCheckRestToken(debugToken) {

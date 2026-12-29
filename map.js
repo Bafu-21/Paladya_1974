@@ -670,6 +670,36 @@ export function renderGeneralStaffBar() {
   }
 }
 
+// Vilayet olaylarına yalnızca haritadan müdahale edilir
+function renderDisasterBlock(panel) {
+  const inProv = ui.mapPanelView === 'province';
+  const list = PROVINCE_DEFS.filter(p => state.world.provinces[p.id]?.disaster && state.world.provinces[p.id].controller === 'player' && (!inProv || p.id === ui.selectedProvinceId));
+  panel.querySelector('#disaster-block')?.remove();
+  if (!list.length) return;
+  panel.insertAdjacentHTML('afterbegin', `<div id="disaster-block" style="border:1px solid #be123c;border-radius:10px;padding:8px;margin-bottom:8px;font-size:11px">${list.map(p => `
+    <div><b>⚠️ ${p.name}:</b> ${state.world.provinces[p.id].disaster.title}</div>
+    ${inProv ? '<button type="button" data-aid="money" style="text-decoration:underline;margin-right:12px">Yardım gönder (20 M$, İstikrar +3)</button><button type="button" data-aid="troops" style="text-decoration:underline">Asker sevk et (1 SP, İstikrar +2)</button>'
+      : `<button type="button" data-goto="${p.id}" style="text-decoration:underline">Vilayete git</button>`}`).join('')}</div>`);
+  panel.querySelectorAll('[data-goto]').forEach(b => b.addEventListener('click', () => {
+    ui.selectedProvinceId = b.dataset.goto;
+    ui.mapPanelView = 'province';
+    renderMapRightPanel();
+  }));
+  panel.querySelectorAll('[data-aid]').forEach(b => b.addEventListener('click', () => {
+    const money = b.dataset.aid === 'money';
+    const key = money ? 'treasury' : 'politicalCapital';
+    const cost = money ? 20 : 1;
+    if (state.macro[key] < cost) { showToast(money ? 'Hazine yetersiz.' : 'SP yetersiz.', 'rose'); return; }
+    state.macro[key] -= cost;
+    state.macro.stability = Math.min(100, state.macro.stability + (money ? 3 : 2));
+    delete state.world.provinces[ui.selectedProvinceId].disaster;
+    showToast('Müdahale edildi.', 'emerald');
+    saveState();
+    renderAll();
+    renderMapRightPanel();
+  }));
+}
+
 export function renderMapRightPanel() {
   const charLbl = document.getElementById('header-char-label');
   if (charLbl) charLbl.textContent = (state.meta.bio?.name || 'Karakter').split(' ')[0];
@@ -691,6 +721,7 @@ export function renderMapRightPanel() {
     } else {
       renderDiplomacyPanel(dipPanel);
     }
+    renderDisasterBlock(dipPanel);
   }
   if (window.lucide) window.lucide.createIcons();
 }
@@ -1318,6 +1349,15 @@ export function handleDiplomaticAction(nId, action) {
     if (st.atWar) { showToast('Savaş halindeyken önce Barış Konferansı açmalısın.', 'rose'); return; }
     if (action === 'energy' && !['ostovya', 'sarmatya'].includes(nId)) { showToast('Sadece Ostovya veya Sarmatya enerji ihraç eder.', 'sky'); return; }
     sfxClick();
+    if (state.meta.tutorial?.active && nId === 'sarmatya' && action === 'energy' && !st.treaties.includes('energy')) {
+      st.treaties.push('energy');
+      st.relation = Math.min(100, st.relation + 8);
+      state.macro.inflation = Number(Math.max(0, state.macro.inflation - 1.5).toFixed(1));
+      [['serona', -6], ['cerpi', -4]].forEach(([id, d]) => { state.world.nations[id].relation += d; });
+      showToast('Sarmatya petrol sözü verdi. Serona ve Cerpi bundan hoşlanmadı.', 'emerald');
+      saveState(); renderAll(); renderMapRightPanel();
+      return;
+    }
     const need = { trade: -10, nap: -25, alliance: 40, energy: 0 }[action];
     if (need !== undefined && st.relation < need) { showToast(`Bu anlaşma için ilişki en az ${need} olmalı (şu an ${st.relation}).`, 'rose'); return; }
     openNegotiationModal(nId, action);

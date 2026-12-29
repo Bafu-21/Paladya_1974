@@ -2027,7 +2027,10 @@ export function openDilemmaModal(dilemmaObj) {
 export function openNextEvent() {
   if (state.meta.gameOver) return;
   if (state.meta.pendingDilemma) openDilemmaModal(state.meta.pendingDilemma);
-  else if (state.meta.pendingPersonalEvent) openPersonalEventModal(state.meta.pendingPersonalEvent);
+  else if (state.meta.pendingPersonalEvent) {
+    if (ui.activeScreen === 'palace') openPersonalEventModal(state.meta.pendingPersonalEvent);
+    else showToast('Köşk’te sizi bekleyen bir mesele var.', 'amber');
+  }
 }
 
 export function openReportModal(title, htmlBody) {
@@ -4842,7 +4845,7 @@ export function transitionToScreen(targetScreen, direction = null, origin = '50%
   const dir = direction || ((SCREEN_DEPTH[targetScreen] ?? 1) > (SCREEN_DEPTH[prevScreen] ?? 1) ? 'zoom-in' : 'zoom-out');
   isScreenTransitioning = true;
   ui.activeScreen = targetScreen;
-  if (targetScreen === 'palace') markOnboardingStep('palace');
+  if (targetScreen === 'palace') { markOnboardingStep('palace'); setTimeout(openNextEvent, 700); }
   else if (targetScreen === 'parliament') markOnboardingStep('parliament');
   else if (targetScreen === 'policy-desk') markOnboardingStep('policy');
   else if (targetScreen === 'map') markOnboardingStep('map');
@@ -4907,59 +4910,121 @@ export function transitionToScreen(targetScreen, direction = null, origin = '50%
    ÖZEL KALEM — İLK 30 GÜN BRİFİNGİ (ONBOARDING SYSTEM)
    ========================================================================= */
 // Rehberli başlangıç: Suna Hanım
+function enterTutorialStep(t) {
+  const step = ONBOARDING_STEPS[t.step];
+  t.startTurn = state.meta.turn;
+  t.stats = [state.macro.treasury, state.macro.inflation, state.macro.stability];
+  step?.setup?.(state, t);
+}
+
+// Anlatılmamış yerleri gizler, sıradaki hedefi parlatır
+function applyTutorialFocus() {
+  const t = state.meta.tutorial;
+  const on = !!t?.active;
+  const step = on ? ONBOARDING_STEPS[t.step] : null;
+  const known = new Set(['policies', ...ONBOARDING_STEPS.slice(0, (t?.step || 0) + 1).map(x => x.screen)]);
+  document.querySelectorAll('.quick-nav-btn[data-nav-screen]').forEach(b => { b.style.display = !on || known.has(b.dataset.navScreen) ? '' : 'none'; });
+  const next = document.getElementById('btn-next-turn');
+  if (next) next.style.visibility = !on || step?.advance ? '' : 'hidden';
+  document.querySelectorAll('.city-hotspot').forEach(h => {
+    const hide = on && !step.hl.includes('#' + h.id);
+    h.style.opacity = hide ? '0.15' : '';
+    h.style.pointerEvents = hide ? 'none' : '';
+  });
+  document.querySelectorAll('[data-tut-glow]').forEach(el => { el.style.boxShadow = ''; delete el.dataset.tutGlow; });
+  (step?.hl || []).forEach(sel => document.querySelectorAll(sel).forEach(el => {
+    el.dataset.tutGlow = '1';
+    el.style.boxShadow = '0 0 0 3px #facc15, 0 0 18px 6px #facc15';
+  }));
+}
+
 export function renderOnboardingBriefing() {
   const widget = document.getElementById('onboarding-widget');
   if (!widget) return;
   if (!state.meta.tutorial) {
     const fresh = (state.meta.turn || 1) === 1;
-    state.meta.tutorial = { step: 0, active: fresh };
-    if (fresh) state.city.pressStance = 'strict';
+    state.meta.tutorial = { step: 0, active: fresh, notes: [] };
+    if (fresh) { state.city.pressStance = 'strict'; enterTutorialStep(state.meta.tutorial); }
   }
   const t = state.meta.tutorial;
+  t.notes = t.notes || [];
   const step = ONBOARDING_STEPS[t.step];
-  if (!t.active || !step || state.meta.gameOver) { widget.classList.add('hidden'); return; }
-  const done = step.done(state, ui);
+  applyTutorialFocus();
+  const notes = t.notes.map(n => `<li class="mb-1">${n}</li>`).join('');
+  if (state.meta.gameOver || (!t.active && !notes)) { widget.classList.add('hidden'); return; }
   widget.classList.remove('hidden');
-  widget.innerHTML = `<div class="pointer-events-auto w-[320px] max-w-[calc(100vw-24px)] rounded-xl border border-amber-900/40 bg-[#fdf9f0] text-[#3f2e1f] shadow-xl p-3">
-    <div class="flex items-center gap-2 mb-2">
-      <div class="w-9 h-9 rounded-full bg-[#881337] text-amber-50 flex items-center justify-center font-bold">${TUTORIAL_GUIDE.name[0]}</div>
-      <div class="flex-1"><div class="text-xs font-extrabold">${TUTORIAL_GUIDE.name}</div><div class="text-[10px] opacity-70">${TUTORIAL_GUIDE.role} • ${t.step + 1}/${ONBOARDING_STEPS.length}</div></div>
+  const box = 'pointer-events-auto max-w-[calc(100vw-24px)] rounded-xl border border-amber-900/40 bg-[#fdf9f0] text-[#3f2e1f] shadow-xl';
+  if (!t.active || !step) {
+    widget.innerHTML = `<details class="${box} p-2 text-xs"><summary class="cursor-pointer font-bold">📒 Suna’nın Notları</summary><ul class="mt-2 w-[280px] max-h-[40vh] overflow-y-auto">${notes}</ul></details>`;
+    return;
+  }
+  const done = !!step.done(state, ui, t);
+  const diff = done && t.stats ? [['Hazine', state.macro.treasury], ['Enflasyon', state.macro.inflation], ['İstikrar', state.macro.stability]]
+    .map(([name, v], i) => [name, Number((v - t.stats[i]).toFixed(1))]).filter(x => x[1])
+    .map(([name, d]) => `${name} ${d > 0 ? '+' : ''}${d}`).join(' • ') : '';
+  const btn = (act, label) => `<button type="button" data-tut="${act}" class="mt-2 mr-2 px-3 py-1.5 rounded-lg bg-emerald-700 text-white text-[11px] font-bold cursor-pointer">${label}</button>`;
+  const last = t.step === ONBOARDING_STEPS.length - 1;
+  widget.innerHTML = `<div class="${box} w-[300px] p-3">
+    <div class="flex items-center gap-2 mb-1">
+      <div class="w-8 h-8 rounded-full bg-[#881337] text-amber-50 flex items-center justify-center font-bold">${TUTORIAL_GUIDE.name[0]}</div>
+      <div class="flex-1"><div class="text-xs font-extrabold">${step.title}</div><div class="text-[10px] opacity-70">${TUTORIAL_GUIDE.name} • ${t.step + 1}/${ONBOARDING_STEPS.length}</div></div>
       <button type="button" data-tut="skip" class="text-[10px] underline cursor-pointer">Atla</button>
     </div>
-    <p class="text-xs leading-relaxed">${done ? step.after : step.say}</p>
-    ${done ? '<button type="button" data-tut="next" class="mt-2 px-3 py-1.5 rounded-lg bg-emerald-700 text-white text-[11px] font-bold cursor-pointer">Devam</button>'
-      : step.cta ? `<button type="button" data-tut="go" class="mt-2 px-3 py-1.5 rounded-lg bg-[#881337] text-amber-50 text-[11px] font-bold cursor-pointer">${step.cta}</button>` : ''}
+    <p class="text-xs leading-relaxed">${done && step.after ? step.after : step.say}</p>
+    ${diff ? `<p class="mt-1 text-[11px] font-bold animate-pulse">${diff}</p>` : ''}
+    ${done ? (step.choices ? step.choices.map(c => btn('next', c)).join('') : btn('next', last ? 'Rehberi bitir' : 'Devam')) : ''}
   </div>`;
   t.shownDone = done;
 }
 
 export function initOnboardingEvents() {
+  // Bakan krizleri Köşk’te görüşülür
+  document.addEventListener('click', e => {
+    if (e.target.closest('#btn-open-corrupt-modal, #btn-open-ultimatum-modal') && ui.activeScreen !== 'palace') transitionToScreen('palace');
+  }, true);
   const widget = document.getElementById('onboarding-widget');
   widget?.addEventListener('click', e => {
     const act = e.target.closest('[data-tut]')?.dataset.tut;
     const t = state.meta.tutorial;
     if (!act || !t) return;
     sfxClick();
-    const step = ONBOARDING_STEPS[t.step];
-    if (act === 'go') {
-      transitionToScreen(step.screen);
-      if (step.landmark) setTimeout(() => openCityLandmark(step.landmark), 700);
-      return;
+    if (act === 'skip') {
+      t.active = false;
+      state.city.pressStance = 'guided';
+      delete state.world.provinces.pa_2.disaster;
+    } else {
+      t.notes.push(`<b>${ONBOARDING_STEPS[t.step].title}:</b> ${ONBOARDING_STEPS[t.step].say}`);
+      t.step += 1;
+      if (t.step >= ONBOARDING_STEPS.length) t.active = false;
+      else enterTutorialStep(t);
     }
-    if (act === 'skip') { t.active = false; state.city.pressStance = 'guided'; }
-    else t.step += 1;
     saveState();
     renderAll();
   });
-  // Adım tamamlandığında paneli yenile
   setInterval(() => {
     const t = state.meta.tutorial;
     if (!t?.active || widget.classList.contains('hidden')) return;
-    if (ONBOARDING_STEPS[t.step]?.done(state, ui) !== t.shownDone) renderOnboardingBriefing();
+    applyTutorialFocus();
+    if (!!ONBOARDING_STEPS[t.step]?.done(state, ui, t) !== t.shownDone) renderOnboardingBriefing();
   }, 500);
 }
 
+// Bekleyen işi olan sayfanın menü düğmesine işaret koyar
+export function updateNavBadges() {
+  const provs = Object.values(state.world?.provinces || {});
+  const flags = {
+    palace: !!state.meta.pendingPersonalEvent || (state.cabinet?.ministers || []).some(m => m && (m.corruptionState === 'discovered' || m.corruptionState === 'leaked')),
+    parliament: (state.parliament?.pendingBills?.length || 0) > 0,
+    map: provs.some(p => p.disaster && p.controller === 'player') || Object.values(state.world?.nations || {}).some(n => n.atWar)
+  };
+  document.querySelectorAll('.quick-nav-btn[data-nav-screen]').forEach(b => {
+    b.querySelector('.nav-dot')?.remove();
+    if (flags[b.dataset.navScreen]) b.insertAdjacentHTML('beforeend', '<span class="nav-dot" style="width:8px;height:8px;border-radius:50%;background:#e11d48;display:inline-block"></span>');
+  });
+}
+
 export function renderAll() {
+  updateNavBadges();
   renderOnboardingBriefing();
   renderGameOverModal();
   renderEraCompleteModal();

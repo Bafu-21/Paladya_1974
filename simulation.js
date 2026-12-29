@@ -137,6 +137,7 @@ export function computeStoryArcHeatDelta(arcId) {
 }
 
 export function tickStoryArcsMonthly(turnLogs = []) {
+  if (state.meta.tutorial?.active) return null;
   ensureStoryArcsState(state);
   const curTurn = state.meta.turn || 1;
   const curDate = formatDate(state.meta.year, state.meta.month);
@@ -958,10 +959,16 @@ const HARDSHIPS = [
   ['Büyük bir fabrika iflas etti, binlerce işçi açıkta', { gdpGrowth: -0.5, stability: -4, treasury: -20 }]
 ];
 
+const LOCAL_HARDSHIPS = new Set([0, 1, 2, 4, 5, 6, 8, 9, 10, 11]);
+
 // 2-3 ayda bir olumsuz olay
 function runHardship(turnLogs) {
+  if (state.meta.tutorial?.active) return;
   const m = state.meta;
   if (m.nextHardshipTurn == null) m.nextHardshipTurn = m.turn + 2;
+  // Müdahale edilmeyen vilayetler istikrarı aşındırır
+  const open = Object.values(state.world.provinces).filter(p => p.disaster && p.controller === 'player').length;
+  if (open) state.macro.stability = clamp(state.macro.stability - Math.min(3, open), 5, 100);
   if (m.turn < m.nextHardshipTurn) return;
   const recent = m.recentHardships || [];
   const pool = HARDSHIPS.map((_, i) => i).filter(i => !recent.includes(i));
@@ -972,7 +979,16 @@ Object.entries(ef).forEach(([k, v]) => { state.macro[k] = Number(((state.macro[k
   m.recentHardships = [...recent, i].slice(-6);
   m.nextHardshipTurn = m.turn + 2 + Math.floor(Math.random() * 2);
   const names = { treasury: 'Hazine', inflation: 'Enflasyon', stability: 'İstikrar', legitimacy: 'Meşruiyet', gdpGrowth: 'Büyüme' };
-  const text = `${formatDate(m.year, m.month)}: ${title} (${Object.entries(ef).map(([k, v]) => `${names[k]} ${v > 0 ? '+' : ''}${v}`).join(', ')}).`;
+  let where = '';
+  if (LOCAL_HARDSHIPS.has(i)) {
+    const free = PROVINCE_DEFS.filter(p => state.world.provinces[p.id]?.controller === 'player' && !state.world.provinces[p.id].disaster);
+    const prov = free[Math.floor(Math.random() * free.length)];
+    if (prov) {
+      state.world.provinces[prov.id].disaster = { title };
+      where = ` — ${prov.name}. Haritadan müdahale edin`;
+    }
+  }
+  const text = `${formatDate(m.year, m.month)}: ${title}${where} (${Object.entries(ef).map(([k, v]) => `${names[k]} ${v > 0 ? '+' : ''}${v}`).join(', ')}).`;
   turnLogs.push({ type: 'rose', text });
   pushEvent(formatDate(m.year, m.month), text);
 }
@@ -1808,7 +1824,7 @@ export function processSingleMonth(turnLogs) {
   if (noPendingEvents && state.meta.turn >= 3 && turnsSinceAny >= 3) {
     // Every ~5-6 months (at least 3 months after any political dilemma), trigger a warm Personal Life Event
     if (turnsSincePer >= 5 && (turnsSincePer >= 6 || Math.random() < 0.52)) {
-      state.meta.personalEventDue = true;
+      state.meta.personalEventDue = !state.meta.tutorial?.active;
       state.meta.lastPersonalTurn = state.meta.turn;
       state.meta.lastAnyEventTurn = state.meta.turn;
       return 'Köşkte Kişisel Bir An';
@@ -1816,7 +1832,7 @@ export function processSingleMonth(turnLogs) {
     // Calmer Political Dilemma cadence (~4-6 months, or 3+ during war/severe crisis)
     const minDilGap = majorUrgency ? 3 : 4;
     if (turnsSinceDil >= minDilGap && (turnsSinceDil >= 6 || Math.random() < (majorUrgency ? 0.52 : 0.38))) {
-      state.meta.dilemmaDue = true;
+      state.meta.dilemmaDue = !state.meta.tutorial?.active;
       state.meta.lastDilemmaTurn = state.meta.turn;
       state.meta.lastAnyEventTurn = state.meta.turn;
       return 'Acil Siyasi Karar Bekleniyor';
