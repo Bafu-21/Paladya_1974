@@ -1,46 +1,62 @@
 # PALADYA 1974 — Proje Haritası (`PROJECT_MAP.md`)
 
-> Yeni bir sohbete başlarken bu dosyayı yapıştırman yeterli; mimari, veri akışı ve korunması gereken kurallar aşağıdadır.
+> Yeni bir sohbete başlarken bu dosyayı ve ilgili kaynak dosyaları paylaş.
 
-## Klasör Yapısı
-```text
-paladya_1974_modular/      # Tüm dosyalar aynı klasörde (alt klasör yok)
-├── index.html         # HTML iskeleti, UI konteynerleri, CDN bağlantıları ve ES modül girişi
-├── main.js            # Ses motoru, görsel ön-yükleyici (14 görsel), köşk/prolog/defter/modal/sohbet UI, olaylar ve başlangıç
-├── PROJECT_MAP.md     # Bu özet harita ve geliştirme kuralları
-├── styles.css         # Tüm arayüz stilleri, animasyonlar ve temalar
-├── policies.js        # 7 sektör, 117 politika, 12 faktör, kriz tanımları ve bütçe paletleri
-├── factions.js        # Seçmen grupları (21), partiler, ülkeler (7), harita geometrisi, danışmanlar, kabine portföyleri, 4 ana hikaye kriz zinciri, prolog metinleri
-├── state.js           # Tek doğruluk kaynağı (state, ui), kayıt/yükleme (localStorage + bulut uyumluluğu), setState(), kabine & söz defteri yardımcıları
-├── simulation.js      # Aylık tur motoru, ekonomi/bütçe/SP hesabı, politika eğrileri, seçimler, yaşayan dünya, savaş, casusluk ve hikaye kriz ilerleyişi
-├── ai-client.js       # Firebase AI + isteğe bağlı Gemini REST istemcisi, akış (stream), kota/zaman aşımı koruması, ikilem/kabine/sohbet/antlaşma üretimi
-├── map.js             # Organik bölge haritası çizimi (Canvas), bayraklar, vilayet, diplomasi, istihbarat ve müzakere panelleri
-└── parliament.js      # 3B Meclis sahnesi (Three.js r128), yasa detayı, meclis sözleri ve koalisyon ekranları
-```
+## Dosyalar ve Depolar
+**Oyun deposu** `Bafu-21/Paladya_1974` (GitHub Pages; tüm dosyalar aynı klasörde):
 
-## Modül Sorumlulukları ve Başlıca Dışa Aktarımlar (`export`)
-- **`policies.js`**: `SECTORS`, `POLICY_DEFS`, `FACTOR_NODES`, `CRISIS_DEFS`, `MAJOR_POLICIES`, `FLAGSHIP_POLICIES`, `NICHE_POLICIES`, `polRatio`, `highPolPush`.
-- **`factions.js`**: `SITUATIONS`, `VOTER_DEFS`, `PARTY_DEFS`, `NATION_DEFS`, `MAP_VERTS`, `PROVINCE_DEFS`, `MAP_EDGES`, `ADVISOR_DEFS`, `ESPIONAGE_UPGRADES`, `CABINET_PORTFOLIOS`, `STORY_ARC_DEFS`, `PALADYA_WORLD_LORE`, `PROLOGUE_CHAPTERS`, `PROLOGUE_BG_IMAGES`, `INTRO_CINEMATIC_VIDEO`, `TREATY_EFFECT_CAPS`, `NEG_META`, `ONBOARDING_STEPS`.
-- **`state.js`**: `state`, `ui`, `setState`, `STORAGE_KEY`, `API_KEY_STORAGE`, `FIREBASE_CONFIG`, `createInitialState`, `sanitizeLoadedState`, `pruneStateForSave`, `saveState`, `ensureStoryArcsState`, `createInitialCabinet`, `addPromiseToLedger`, `getPolicyActionSpCost`, `isPolicyUnlocked`.
-- **`simulation.js`**: `processSingleMonth`, `advanceTurns`, `calcBudgetBreakdown`, `calcDetailedBudget`, `calcMonthlySPGain`, `computePolicyProjectedImpacts`, `runElection`, `runLivingWorldEcosystem`, `resolveAutonomousWarTick`, `resolveEspionageOp`, `tickStoryArcsMonthly`, `applyStoryDilemmaResolution`, `runAITurnSimulation`.
-- **`ai-client.js`**: `ensureFirebaseAI`, `requestLiveAI`, `callFirebaseAIStream`, `callDirectGeminiRest`, `callLiveGemini`, `ensureAIOpeningMessage`, `generateAIDilemma`, `generateAIStoryDilemma`, `generateAIPersonalEvent`, `generateAICabinetDossiers`, `evaluateAITreatyEffects`, `submitNegotiationOffer`, `processChatMessage`, `testFirebaseConnection`.
-- **`map.js`**: `drawRegionMap`, `ensureMapCaches`, `renderMapRightPanel`, `renderProvinceDetailPanel`, `renderDiplomacyPanel`, `renderEspionagePanel`, `openNegotiationModal`, `handleDiplomaticAction`.
-- **`parliament.js`**: `initParliament3D`, `rebuildParliament3DSeats`, `renderParliament3DFrame`, `renderParliamentUI`, `openBillDetailModal`, `openParliamentPromiseModal`, `openCoalitionModal`.
-- **`main.js`**: `renderAll`, `mainAnimLoop`, `initEvents`, `preloadGameImages`, `openPalaceObject`, `renderPolicyLedger`, `renderChat`, `initOnboardingEvents`.
+| Dosya | İçerik |
+|---|---|
+| `index.html` | HTML iskeleti, CDN bağlantıları, ES modül girişi |
+| `styles.css` | Arayüz stilleri |
+| `main.js` | Ses, ön yükleme, prolog, defter, modallar, sohbet, rehber arayüzü, menü işaretleri |
+| `state.js` | `state`, `ui`, kayıt/yükleme, eski kayıt dönüştürme, `inTruce` |
+| `simulation.js` | Aylık tur, ekonomi, savaş, seçim ve final, hikaye krizleri, rastgele olaylar |
+| `ai-client.js` | Firebase AI / Gemini istekleri ve içerik üretimi |
+| `factions.js` | Seçmenler, partiler, ülkeler, vilayetler, prolog, hikaye dosyaları, rehber adımları |
+| `policies.js` | Politikalar, faktörler, krizler |
+| `map.js` | Harita, diplomasi, istihbarat, vilayet olaylarına müdahale |
+| `parliament.js` | Meclis sahnesi, yasalar, kulis |
+| `PROJECT_MAP.md` | Bu harita |
 
-## Bozulmaması Gereken Kritik Kurallar
-1. **Tek doğruluk kaynağı**: Oyun durumu `state.js` içindeki `state` nesnesidir; ikinci bir kopya tutma. Alanlar mevcut kodda doğrudan güncellenir (`state.meta.turn = ...`). Nesnenin tamamını değiştirirken (yeni oyun, kayıt yükleme) `setState(...)` kullan.
-2. **Kayıt ve bulut uyumluluğu**: `localStorage` anahtarları (`valerya_1974_state_v4` vb.), Firebase proje kimliği (`valerya1974`) ve kayıt yolu (`valerya_saves`) ile App Check debug token uyumluluk için korunur.
-3. **API güvenliği**: Kişisel Gemini API anahtarı hiçbir zaman koda gömülmez; kullanıcı isterse yalnızca kendi tarayıcı deposundan (`valerya_1974_gemini_key`) okunur.
-4. **Görsel & video önbellek kuralı**: Başlangıç ön-yükleyici 14 görseli (jsDelivr CDN) belleğe alır; açılış videosu (`paladya_1974_acilis_hafif.mp4`) kasıtlı olarak ön-yükleme dışındadır.
-5. **Meclis söz defteri kuralı**: `scope: 'parliament'` olarak verilen sözler seçmen memnuniyetini (`state.voters`) doğrudan etkilemez.
-6. **DOM & olay bütünlüğü**: Tüm HTML kimlikleri (`id`), dış CDN bağlantıları (Tailwind, Lucide, Three.js r128, Google Fonts, Firebase SDK) ve ses motoru birebir korunur.
+**Görsel deposu** `Bafu-21/Paladya1974`: prolog görselleri (`prolog_o_gece.jpg` dahil), jsDelivr ile yüklenir.
 
-7. **Tek klasör düzeni**: İçe aktarma ve bağlantı yolları `./dosya.js`, `./styles.css` biçimindedir; alt klasör açma.
-8. **Döngüsel bağımlılık**: Modüller birbirini karşılıklı içe aktarır. Dosya yüklenirken hemen çalışan üst düzey kod eklerken dikkat et.
+## Kimlikler
+- Ülkeler: `ostovya`, `serona`, `sarmatya`, `cerpi`, `mantro`, `kaldor`; oyuncu `player`.
+- Vilayet önekleri: `pa_` (Paladya), `se_`, `ce_`, `ma_` ve diğerleri.
+- Eski kayıtlardaki kimlikler `migrateLegacyIds` (`state.js`) ile çevrilir.
 
-## Yerel Sunucu ile Çalıştırma
-ES modülleri `file://` protokolü yerine yerel bir HTTP sunucusuyla açılmalıdır:
-1. **VS Code Live Server**: Klasörü aç → `index.html` üzerine sağ tıkla → **Open with Live Server**.
-2. **Python**: Klasör içinde `python3 -m http.server 8000` çalıştır → tarayıcıda `http://localhost:8000` aç.
-3. **Node (`npx`)**: Klasör içinde `npx serve .` çalıştır → verilen yerel adresi aç.
+## Hikaye
+- **Omurga:** “Demirhan senin hakkında haklı mıydı?”
+- **Prolog:** 1972’deki seçim (`bio.why`: sadik / nefes / kriz) Demirhan’ın suçlamasını belirler. “O Gece” sahnesinde oyuncu oradadır (`bio.night`). Bu sır kamuya açık değildir.
+- **Dört dosya** (`STORY_ARC_DEFS`): Ölüm Dosyası, Serona Kıyısı (halk bölünmüş), Gizli Ek (rapor değiştirilmiş; sızdıran tarihçinin kızı: **taslak**), Hanedan Gölgesi (Leyla samimi; tanık Nedim Efendi).
+- **Final:** İlk seçimde (Mayıs 1978) Demirhan Anıtı; yalnızca “anlat / sus”. Seçim sonucu ne olursa olsun oyun biter.
+- **Gizlilik:** Hikaye kararlarının etkisi ve gizli ölçü (`isDemirhanRight`, seçeneklerdeki `t`) oyuncuya gösterilmez. Ekonomi ve politika etkileri görünür.
+
+## Oyun Sistemleri
+- **Rehber:** 10 adım, `ONBOARDING_STEPS` (`factions.js`) + `applyTutorialFocus` (`main.js`). Yalnızca yeni oyunda açılır. Anlatılmamış sayfalar gizlenir, “sayfaya git” düğmesi yoktur. Rehber sürerken rastgele olay, ikilem ve hikaye krizi çıkmaz.
+- **Sayfa rolleri:** Defter haber verir; kulis Meclis’te, vilayet yardımı Haritada yapılır; aile olayları Köşk’te açılır.
+- **Olaylar:** 2–3 ayda bir `runHardship`; yerel olanlar vilayete bağlanır.
+- **İlişkiler:** Aylık Hazine/istikrar etkisi ve anlaşma eşikleri vardır.
+- **Savaş:** Savunma avantajlıdır; ateşkes `inTruce` ile her savaş yolunda korunur.
+- **Defter önerileri:** Kaydırıcıyla ayarlanır; her yeni dosyaya yürürlükte olmayan bir taslak eklenir.
+
+## Bozulmaması Gereken Kurallar
+1. Durum `state.js` içindeki `state` nesnesidir; alanlar doğrudan güncellenir, nesnenin tamamı `setState(...)` ile değiştirilir.
+2. `valerya_` ile başlayan kayıt anahtarları, Firebase kimliği `valerya1974` ve `valerya_saves` yolu korunur.
+3. Kişisel Gemini anahtarı koda gömülmez.
+4. Meclis kapsamlı sözler (`scope: 'parliament'`) seçmen memnuniyetini doğrudan etkilemez.
+5. Yollar `./dosya.js` biçimindedir; alt klasör açılmaz.
+6. Modüller birbirini karşılıklı içe aktarır; yüklenirken çalışan üst düzey kod eklerken dikkat et.
+7. Yeni prolog görseli `PROLOGUE_BG_IMAGES` listesine eklenir ve `bg` sırasıyla bağlanır.
+
+## Bilinen Açık Konular
+- Bulut profil kimliği tüm oyunculara aynı varsayılanla gelir.
+- Açılışta okunamayan kayıt sessizce yeni oyuna döner.
+- Tur işlenirken kayıt yüklenebilir.
+- App Check debug token kodda açık (şimdilik ertelendi).
+- Final Mayıs 1978’de olduğu için 2000 yılı karnesine ulaşılamaz.
+- Köşk’teki rehber aile seçimi etkisizdir; rehber karakterinin resmi yok.
+
+## Yerel Çalıştırma
+`python3 -m http.server 8000` → `http://localhost:8000` (`file://` ile açılmaz).
