@@ -484,3 +484,19 @@
       100% { transform: scale(1.08) translate3d(-1.5%, -1%, 0); }
     }
     .cine-kenburns { animation: cineKenBurns 11s ease-out forwards; }
+
+/* Ana menü: ortalanmış, sade afiş düzeni */
+#main-menu-overlay { justify-content: center !important; align-items: center !important; }
+#main-menu-overlay > div.absolute { background: radial-gradient(ellipse at center, rgba(12,8,5,.78) 0%, rgba(12,8,5,.55) 45%, rgba(12,8,5,.9) 100%) !important; }
+#main-menu-overlay aside { width: min(440px, 92vw) !important; height: auto !important; max-height: 96% !important; justify-content: center !important; background: transparent !important; border: 0 !important; box-shadow: none !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; text-align: center; }
+#main-menu-overlay aside h1 { font-size: clamp(40px, 8vw, 62px) !important; letter-spacing: .12em !important; font-weight: 600 !important; }
+#main-menu-overlay aside h1 + * { text-align: center; }
+#btn-mm-continue, #btn-mm-new, #btn-mm-cloud, #btn-mm-import, #btn-mm-settings {
+  justify-content: center !important; background: transparent !important; border: 0 !important; border-bottom: 1px solid rgba(224,168,70,.28) !important; border-radius: 0 !important; box-shadow: none !important;
+  color: #f4e9d3 !important; font-family: 'Oswald', sans-serif; font-weight: 400 !important; font-size: 16px !important; letter-spacing: .22em; text-transform: uppercase; padding: 13px 8px !important; transition: color .2s, border-color .2s, letter-spacing .2s; }
+#btn-mm-continue:not(.hidden), #btn-mm-new, #btn-mm-cloud { display: flex; }
+#btn-mm-import, #btn-mm-settings { display: flex; align-items: center; font-size: 13px !important; }
+#btn-mm-continue:hover, #btn-mm-new:hover, #btn-mm-cloud:hover, #btn-mm-import:hover, #btn-mm-settings:hover { color: #e0a846 !important; border-bottom-color: #e0a846 !important; letter-spacing: .3em; }
+#main-menu-overlay button svg, #main-menu-overlay button i[data-lucide] { display: none !important; }
+#main-menu-overlay:not(.hidden) { display: flex; position: fixed; inset: 0; } #main-menu-overlay aside { display: flex; flex-direction: column; }
+#main-menu-overlay aside button[id^="btn-mm-"] { width: 100%; } #main-menu-overlay aside h1 { color: #fdf6e7 !important; }

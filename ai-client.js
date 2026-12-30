@@ -260,7 +260,7 @@ SON GÜNLÜK ANILARI: ${recentDiary}`;
 /* ---------- LIVE AI CABINET AGENDA DOSSIERS (SUZERAIN-STYLE DESK) ---------- */
 export async function generateAICabinetDossiers(force = false) {
   if (ui.cabinetLoading) return;
-  if (!force && (state.cabinetAgenda?.dossiers || []).length >= 3) return;
+  if (!force && (state.cabinetAgenda?.dossiers || []).length >= 3 && state.meta.turn - (state.cabinetAgenda.lastGeneratedTurn || 0) < 2) return;
   if (!ui.useFirebaseAI && !ui.geminiApiKey) {
     ui.cabinetError = 'Canlı Bakanlar Kurulu gündemi için Ayarlar üzerinden yapay zekâ bağlantısını etkinleştirin.';
     if (ui.activeScreen === 'policy-desk') renderPolicyLedger();
@@ -395,7 +395,7 @@ KURALLAR:
     if (validDossiers.length > 0) {
       state.cabinetAgenda.dossiers = force
         ? validDossiers
-        : [...(state.cabinetAgenda.dossiers || []), ...validDossiers].slice(0, 3);
+        : [...validDossiers, ...(state.cabinetAgenda.dossiers || [])].slice(0, 3);
       state.cabinetAgenda.lastGeneratedTurn = state.meta.turn;
       if (!ui.selectedDossierId || !state.cabinetAgenda.dossiers.some(x => x.id === ui.selectedDossierId)) {
         ui.selectedDossierId = state.cabinetAgenda.dossiers[0].id;
