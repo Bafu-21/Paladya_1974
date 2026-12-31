@@ -1,3 +1,4 @@
+import { collectDossiers } from './dossiers.js';
 import { inTruce } from './state.js';
 import { openNextEvent } from './main.js';
 /**
@@ -760,7 +761,7 @@ export function applyDilemmaEffects(s, rawEf) {
   if (ef.energyCost) s.macro.energyCost = clamp(Math.round(s.macro.energyCost + ef.energyCost), 10, 100);
   if (ef.industry) s.macro.industry = clamp(Math.round(s.macro.industry + ef.industry), 10, 100);
   if (ef.tech) s.macro.tech = clamp(Number(((s.macro.tech || 46) + ef.tech).toFixed(2)), 10, 100);
-  if (ef.sp) s.macro.politicalCapital = clamp(Math.round(s.macro.politicalCapital + ef.sp), 0, 25);
+  if (ef.sp) s.macro.politicalCapital = clamp(Math.round(s.macro.politicalCapital + ef.sp), 0, 30);
   if (ef.military) s.macro.militaryPower = Math.max(12000, Math.round(s.macro.militaryPower + ef.military));
   if (ef.armyOrg) s.macro.armyOrg = clamp(Math.round((s.macro.armyOrg ?? 90) + ef.armyOrg), 20, 100);
   if (ef.threat) s.world.threat = clamp(Math.round((s.world.threat || 0) + ef.threat), 0, 100);
@@ -1010,6 +1011,7 @@ function applyRelationEffects(turnLogs) {
 }
 
 export function processSingleMonth(turnLogs) {
+  collectDossiers(); // bekleme süresi için ay başındaki açık konuları kaydet
   state.meta.prevApproval = getOverallApproval();
   const prevInfSnap = Number(state.macro.inflation || 0);
   const prevUnempSnap = Number(state.macro.unemployment || 0);
@@ -2380,7 +2382,7 @@ export function resolveEspionageOp(mission, curDate, turnLogs) {
     } else if (mission.type === 'fund_opp') {
       state.world.nations[mission.nationId].militaryPower = Math.max(10000, Math.round(state.world.nations[mission.nationId].militaryPower * (1 - 0.05 * psy)));
     } else if (mission.type === 'steal_intel') {
-      state.macro.politicalCapital = clamp(state.macro.politicalCapital + 4, 0, 25);
+      state.macro.politicalCapital = clamp(state.macro.politicalCapital + 4, 0, 30);
     } else if (mission.type === 'steal_tech') {
       const tTech = state.world.nations[mission.nationId]?.tech || 42;
       const gap = Math.max(0, tTech - (state.macro.tech || 46));

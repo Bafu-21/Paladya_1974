@@ -17,6 +17,7 @@
 | `policies.js` | Politikalar, faktörler, krizler |
 | `map.js` | Harita, diplomasi, istihbarat, vilayet olaylarına müdahale |
 | `parliament.js` | Meclis sahnesi, yasalar, kulis |
+| `dossiers.js` | Köşk’teki “Bu Ayın Dosyaları” gündemi |
 | `PROJECT_MAP.md` | Bu harita |
 
 **Görsel deposu** `Bafu-21/Paladya1974`: prolog görselleri (`prolog_o_gece.jpg` dahil), jsDelivr ile yüklenir.
@@ -25,6 +26,12 @@
 - Maliye ekranında sektörel gelir/gider dengesi ayrı gösterilir.
 - Doğrudan kamu yatırımları: sanayi, tarım, enerji, ulaşım ve hizmetler; her alanda en fazla 5 yatırım.
 - Yatırım maliyeti anında hazineden düşer ve proje başına aylık gelir bütçe hesaplarına eklenir.
+
+## Temel Kimlik: Siyasi Liderlik
+- Oyuncu devlet başkanıdır; tüm sistemler bu deneyime hizmet eder. Zaman birimi aydır.
+- Kararların tek doğrusu yoktur; yeni sistem eklemek yerine mevcutlar derinleştirilip bağlanır.
+- Öncelik: Köşk gündemi, Meclis, görünür ekonomi, canlı bakanlar, diplomasi/istihbarat, görsel atmosfer, hikaye.
+- Palet: #211A14, #E8DDC5, #343B30, #762C32, #A58A54, #28231D.
 
 ## Kimlikler
 - Ülkeler: `ostovya`, `serona`, `sarmatya`, `cerpi`, `mantro`, `kaldor`; oyuncu `player`.

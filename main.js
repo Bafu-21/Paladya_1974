@@ -4,6 +4,7 @@
  * arayüzleri, ana render döngüsü ve olay bağlantıları.
  */
 
+import { renderDossierDesk } from './dossiers.js';
 import {
   CRISIS_DEFS,
   FACTOR_NODES,
@@ -1177,6 +1178,7 @@ export function openPersonalEventModal(ev) {
 }
 
 export function renderPalaceHUD() {
+  renderDossierDesk();
   const p = state.personal;
   const bio = state.meta.bio || {};
   const name = bio.name || 'Kemal Soylu';
