@@ -134,7 +134,7 @@ KURALLAR:
 - HİÇBİR SEÇENEK BEDELSİZ OLMAMALI (her seçimin hem kazanımı hem riski/maliyeti olmalı).
 - Bağlantılı dosyalara gerçekçi çapraz gerilim etkisi ("crossHeat") ekleyebilirsin (ör. {"hanedan_golgesi": 12, "gizli_ek": -6}; aralık -10..20).
 - SADECE tek geçerli JSON döndür (markdown/ek açıklama yazma):
-{"icon":"${def.icon}","badge":"${def.badge} • ${stageLbl}","title":"Kısa çarpıcı başlık","desc":"3-4 cümle, 1974 devlet ciddiyetinde ve önceki kararlarla tutarlı sahne anlatımı","choices":[{"title":"Net seçenek başlığı","stance":"${def.stances[0].id}","stanceLabel":"${def.stances[0].label}","outcome":"1-2 cümle insani iz","effects":{"treasury":0,"stability":0,"legitimacy":0,"prestige":0,"voters":{"patriots":0},"nations":{"serona":0}},"crossHeat":{"hanedan_golgesi":0}}]}
+{"icon":"${def.icon}","badge":"${def.badge} • ${stageLbl}","title":"Kısa çarpıcı başlık","desc":"en fazla 2 kısa cümle (toplam 35 kelime), 1974 devlet ciddiyetinde ve önceki kararlarla tutarlı sahne anlatımı","choices":[{"title":"Net seçenek başlığı","stance":"${def.stances[0].id}","stanceLabel":"${def.stances[0].label}","outcome":"tek kısa cümlelik insani iz","effects":{"treasury":0,"stability":0,"legitimacy":0,"prestige":0,"voters":{"patriots":0},"nations":{"serona":0}},"crossHeat":{"hanedan_golgesi":0}}]}
 Geçerli voter anahtarları: capitalists, socialists, liberals, conservatives, religious, patriots, poor, middle, wealthy, retired, youth, parents, environmentalists, motorists, commuters, unionists, selfEmployed, farmers, stateEmployees, minorities, drinkersSmokers.
 Geçerli nation anahtarları: ostovya, serona, sarmatya, cerpi, mantro, kaldor.
 Geçerli crossHeat anahtarları: demirhan_dosyasi, serona_kiyi, gizli_ek, hanedan_golgesi.
@@ -208,7 +208,7 @@ Cumhurbaşkanının (${state.meta.bio?.name || 'Kemal Soylu'}, ${age} yaşında)
 - Konu çeşitliliği: aile akşamı, çocuğun okul/üniversite/hayat dönüm noktası, eşle yıldönümü veya tartışma, sağlık/doktor uyarısı, eski silah arkadaşının ziyareti/mektubu, Palas'ta kılık değiştirip çay içme, kişisel hobi/dinlenme, yaşlanan anne-baba vb.
 - Daha önce yaşanan şu olayları tekrar etme: ${prevTitles}
 - SADECE tek geçerli JSON döndür (başka metin/markdown yazma):
-{"icon":"tek emoji","badge":"2-3 kelimelik sıcak kategori","title":"Kısa edebi başlık","desc":"2-3 cümle sıcak, insani sahne anlatımı","choices":[{"title":"Seçenek başlığı","outcome":"Seçildiğinde yaşanacak 1-2 cümle insani sonuç","diaryNote":"Başkanın günlüğüne yazılacak 1 cümlelik birinci tekil şahıs anı","trait":"Opsiyonel 2 kelimelik karakter izi (ör: Aile Babası, İşkolik, Sakin Lider, Vefalı Dost, Mütevazı, Yorgun Savaşçı veya boş string)","effects":{"stress":0,"health":0,"familyBond":0,"savings":0}}]}
+{"icon":"tek emoji","badge":"2-3 kelimelik sıcak kategori","title":"Kısa edebi başlık","desc":"en fazla 2 kısa cümlelik sıcak sahne","choices":[{"title":"Seçenek başlığı","outcome":"Seçildiğinde yaşanacak tek kısa cümle","diaryNote":"Başkanın günlüğüne yazılacak 1 cümlelik birinci tekil şahıs anı","trait":"Opsiyonel 2 kelimelik karakter izi (ör: Aile Babası, İşkolik, Sakin Lider, Vefalı Dost, Mütevazı, Yorgun Savaşçı veya boş string)","effects":{"stress":0,"health":0,"familyBond":0,"savings":0}}]}
 Sınırlar: stress -14..14 (negatif = rahatlama), health -8..8, familyBond -12..12, savings -5..3 (Bin $).
 
 BİYOGRAFİ: ${getPresidentBioSummary()}
@@ -260,7 +260,7 @@ SON GÜNLÜK ANILARI: ${recentDiary}`;
 /* ---------- LIVE AI CABINET AGENDA DOSSIERS (SUZERAIN-STYLE DESK) ---------- */
 export async function generateAICabinetDossiers(force = false) {
   if (ui.cabinetLoading) return;
-  if (!force && (state.cabinetAgenda?.dossiers || []).length >= 3) return;
+  if (!force && (state.cabinetAgenda?.dossiers || []).length >= 3 && state.meta.turn - (state.cabinetAgenda.lastGeneratedTurn || 0) < 2) return;
   if (!ui.useFirebaseAI && !ui.geminiApiKey) {
     ui.cabinetError = 'Canlı Bakanlar Kurulu gündemi için Ayarlar üzerinden yapay zekâ bağlantısını etkinleştirin.';
     if (ui.activeScreen === 'policy-desk') renderPolicyLedger();
@@ -395,7 +395,7 @@ KURALLAR:
     if (validDossiers.length > 0) {
       state.cabinetAgenda.dossiers = force
         ? validDossiers
-        : [...(state.cabinetAgenda.dossiers || []), ...validDossiers].slice(0, 3);
+        : [...validDossiers, ...(state.cabinetAgenda.dossiers || [])].slice(0, 3);
       state.cabinetAgenda.lastGeneratedTurn = state.meta.turn;
       if (!ui.selectedDossierId || !state.cabinetAgenda.dossiers.some(x => x.id === ui.selectedDossierId)) {
         ui.selectedDossierId = state.cabinetAgenda.dossiers[0].id;
@@ -442,7 +442,7 @@ Aşağıdaki CANLI oyun durumuna ve son yaşanan olaylara doğrudan bağlı, ger
 - 3 adet birbirinden net biçimde farklı seçenek üret. HİÇBİR SEÇENEK BEDELSİZ OLMAMALI (her seçeneğin hem kazancı hem maliyeti/riski olmalı).
 - Daha önce çıkan şu ikilemleri tekrar etme: ${prevTitles}
 - SADECE tek geçerli JSON döndür (başka metin/markdown yazma):
-{"icon":"tek emoji","badge":"2-3 kelimelik kategori","title":"Kısa çarpıcı başlık","desc":"2-3 cümle güncel olaylara bağlı ikilem açıklaması","choices":[{"title":"Seçenek başlığı","outcome":"Seçildiğinde yaşanacak 1 cümle somut sonuç","effects":{"treasury":0,"stability":0,"legitimacy":0,"prestige":0,"inflation":0,"unemployment":0,"gdpGrowth":0,"energyCost":0,"industry":0,"tech":0,"sp":0,"military":0,"armyOrg":0,"threat":0,"parliament":0,"voters":{},"nations":{}}}]}
+{"icon":"tek emoji","badge":"2-3 kelimelik kategori","title":"Kısa çarpıcı başlık","desc":"en fazla 2 kısa cümle (35 kelime) ikilem açıklaması","choices":[{"title":"Seçenek başlığı","outcome":"Seçildiğinde yaşanacak 1 cümle somut sonuç","effects":{"treasury":0,"stability":0,"legitimacy":0,"prestige":0,"inflation":0,"unemployment":0,"gdpGrowth":0,"energyCost":0,"industry":0,"tech":0,"sp":0,"military":0,"armyOrg":0,"threat":0,"parliament":0,"voters":{},"nations":{}}}]}
 Geçerli voter anahtarları: capitalists, socialists, liberals, conservatives, religious, patriots, poor, middle, wealthy, retired, youth, parents, environmentalists, motorists, commuters, unionists, selfEmployed, farmers, stateEmployees, minorities.
 Geçerli nation anahtarları: ostovya, serona, sarmatya, cerpi, mantro, kaldor.
 Sınırlar: treasury -200..220, stability/legitimacy/prestige -10..10, inflation -2.2..2.2, unemployment -1.2..1.2, gdpGrowth -1.0..0.9, energyCost -9..9, tech -0.8..3.5, sp -4..4, voters -12..10, nations -20..16.
@@ -696,7 +696,7 @@ GERÇEKÇİ DİPLOMATİK PAZARLIK KURALLARI:
 1. BÜTÜN PAKET KURALI (ÇOK ÖNEMLİ): Başkan "X karşılığında Y veriyorum" dediğinde bu İKİSİ AYRILMAZ BİR PAKETTİR. ASLA Başkanın önerdiği parayı/tavizi kabul edip karşılığında istediği şartı (ör. sabit fiyat garantisini) reddederek "accept" deme! Ya paketin TAMAMINI kabul edip "accept" dön, ya da "counter" dönüp net bir yeni paket öner.
 2. DOĞRUDAN YANIT VER: Başkanın son mesajında söylediği somut rakam ve şartlara birebir değin; mantıklı ve tutarlı ol.
 ${roundRule}
-4. FORMAT: Önce 2-3 cümle zeki, tutarlı lider cevabını doğrudan Türkçe düz metin olarak yaz (JSON veya kod bloğu ile başlama). Hemen ardından yeni satırda ---KARAR--- yazıp tek satır geçerli JSON ekle:
+4. FORMAT: Önce en fazla 2 kısa cümle zeki, tutarlı lider cevabını doğrudan Türkçe düz metin olarak yaz (JSON veya kod bloğu ile başlama). Hemen ardından yeni satırda ---KARAR--- yazıp tek satır geçerli JSON ekle:
 ---KARAR---{"decision":"counter","counterDemand":"decision counter ise 1 cümle somut karşı şart/paket, değilse null","cashCost":0,"agreedCashCost":0,"relationDelta":0,"treasuryDelta":0,"grantTerritory":false,"agreedSummary":"decision accept ise her iki tarafın uzlaştığı tüm şartların 1 cümle özeti, değilse null"}`;
 
   let verdict = null;
@@ -1365,7 +1365,16 @@ export async function callDirectGeminiRest(prompt, modelName, thinkingLevel = 'M
   return d.candidates?.[0]?.content?.parts?.[0]?.text || '';
 }
 
+// Her isteğe eklenen kısalık ve üslup kuralları
+const STYLE_RULES = `
+
+YAZIM KURALLARI (yukarıdaki her metin alanı için geçerli, JSON yapısını değiştirme):
+- Giriş cümlesi, hitap tekrarı ve özet yazma; doğrudan konuya gir.
+- Aynı bilgiyi iki kez söyleme. Sıfat ve benzetme yığma.
+- Sınırlar: başlık en fazla 6 kelime; açıklama ya da cevap en fazla 2 cümle (35 kelime); seçenek açıklaması ve sonuç en fazla 15 kelime; haber maddesi tek cümle ve en fazla 3 madde.`;
+
 export async function requestLiveAI({ prompt, ladder, jsonMode = false, onChunk = null, onStatus = null, validate = null }) {
+  prompt += STYLE_RULES;
   const dedup = [];
   const seen = new Set();
   for (const step of (ladder || [])) {
@@ -1488,7 +1497,7 @@ export async function ensureAIOpeningMessage(ch, forceNew = false) {
     .join(', ') || 'Yok';
 
   const openPrompt = `${rolePrompt}
-Rolüne tam sadık kalarak, kalıp/robotik cümle kurmadan, şu an ülkede ve bölgede GERÇEKTEN yaşanan gelişmelere, aktif krizlere, savaşlara ve Cumhurbaşkanının geçmişine değinen doğal, canlı 2-3 cümlelik bir açılış mesajı yaz. Sadece karakterin konuşma metnini yaz (JSON veya ---ETKI--- yazma).
+Rolüne tam sadık kalarak, kalıp/robotik cümle kurmadan, şu an ülkede ve bölgede GERÇEKTEN yaşanan gelişmelere, aktif krizlere, savaşlara ve Cumhurbaşkanının geçmişine değinen doğal, canlı en fazla 2 kısa cümlelik bir açılış mesajı yaz. Sadece karakterin konuşma metnini yaz (JSON veya ---ETKI--- yazma).
 
 Tarih: ${curDate} | ${getPresidentBioSummary()}
 Hazine: ${state.macro.treasury} M$ (Net ${state.macro.monthlyNet >= 0 ? '+' : ''}${state.macro.monthlyNet} M$), Enflasyon: %${state.macro.inflation.toFixed(1)}, İşsizlik: %${state.macro.unemployment.toFixed(1)}, Popülarite: %${getOverallApproval()}, İstikrar: %${state.macro.stability}, Ordu: ${fmtNum(state.macro.militaryPower)} (Org %${Math.round(state.macro.armyOrg ?? 92)})
@@ -1690,7 +1699,7 @@ Kurallar: Başkan sadece soru soruyorsa policyAdjust ve queueOrder null olsun.
 Kurallar: Aktif kulis partisi varsa ikna gücüne ve parti çizgisine göre lobbySupport 0..35 (kaba/tehditkar üslupta 0). Aktif parti yoksa lobbySupport:0 bırak ve Başkan'a Meclis → Partiler sekmesinden temsilci çağırmasını hatırlat.`;
 
   const fullPrompt = `${roleIntro}
-Önce 2-3 cümle ciddi, doğal Türkçe yanıt yaz (JSON veya kod bloğu ile başlama, doğrudan konuşmaya başla). Hemen ardından yeni satırda ---ETKI--- yazıp tek satır JSON ekle:
+Önce en fazla 2 kısa cümle ciddi, doğal Türkçe yanıt yaz (JSON veya kod bloğu ile başlama, doğrudan konuşmaya başla). Hemen ardından yeni satırda ---ETKI--- yazıp tek satır JSON ekle:
 ${channelActionSpec}
 ${compactCtx}
 Başkan: ${userText}`;

@@ -42,6 +42,9 @@
         <button type="button" data-nav-screen="map" class="quick-nav-btn flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-bold cursor-pointer" title="İç Deniz Bölge Haritası">
           <i data-lucide="map" class="w-3.5 h-3.5 shrink-0"></i><span class="hidden sm:inline">Harita</span>
         </button>
+        <button type="button" id="btn-nav-laws" class="flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-bold cursor-pointer" title="Yasalar ve Politikalar">
+          <i data-lucide="scale" class="w-3.5 h-3.5 shrink-0"></i><span>Yasalar</span>
+        </button>
       </nav>
       <button id="btn-open-character" type="button" title="Cumhurbaşkanı Karakter Sayfası & Özel Hayat" class="flex items-center gap-1.5 bg-emerald-50/90 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 rounded-lg px-2.5 py-1 text-xs font-bold transition cursor-pointer">
         <i data-lucide="user-round" class="w-3.5 h-3.5 text-emerald-700 shrink-0"></i>
@@ -818,12 +821,6 @@
       <!-- KPI Summary Cards -->
       <div id="finance-kpi-row" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
 
-      <section class="rounded-xl border border-amber-200 bg-amber-50/50 p-3.5 space-y-2.5">
-        <div class="flex items-center justify-between gap-2"><span class="font-extrabold text-amber-950 text-xs">Doğrudan Kamu Yatırımları</span><span class="text-[10px] text-amber-800">Tek seferlik maliyet · aylık gelir</span></div>
-        <p class="text-[10px] text-slate-600">Yatırım maliyeti hazineden hemen düşer. Her proje aylık kamu geliri üretir; her sektörde en fazla 5 proje kurulabilir.</p>
-        <div id="fin-investment-panel" class="grid grid-cols-1 md:grid-cols-2 gap-2"></div>
-      </section>
-
       <!-- Two Interactive Donut Charts: Expenses & Revenues -->
       <div class="grid grid-cols-1 lg:grid-cols-2 gap-3.5">
         <div class="bg-slate-50/90 border border-slate-200 rounded-xl p-3.5 space-y-2.5">
@@ -862,8 +859,8 @@
 
         <div class="bg-slate-50/90 border border-slate-200 rounded-xl p-3.5 space-y-2.5">
           <div class="flex items-center justify-between">
-            <span class="font-extrabold text-slate-700 text-xs flex items-center gap-1.5"><i data-lucide="bar-chart-3" class="w-3.5 h-3.5 text-indigo-600"></i> Sektörel Gelir / Gider Dengesi</span>
-            <span class="text-[10px] text-slate-500 font-semibold">Gelir / gider · M$ / Ay</span>
+            <span class="font-extrabold text-slate-700 text-xs flex items-center gap-1.5"><i data-lucide="bar-chart-3" class="w-3.5 h-3.5 text-indigo-600"></i> Sektörel Harcama Yükü</span>
+            <span class="text-[10px] text-slate-500 font-semibold">M$ / Ay</span>
           </div>
           <div id="fin-sector-bars" class="space-y-2"></div>
         </div>
