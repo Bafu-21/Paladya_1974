@@ -1192,99 +1192,7 @@ export function closePalaceObject() {
   document.getElementById('palace-object-overlay')?.classList.add('hidden');
 }
 
-// ---- Karakter sayfası ----
-export function openCharacterPage() {
-  document.getElementById('character-page')?.remove();
-  const bio = state.meta.bio || {};
-  const name = bio.name || 'Cumhurbaşkanı';
-  const hist = state.promises?.history || [];
-  const nations = Object.values(state.world.nations || {});
-  const traits = [
-    { sadik: 'Sadık devlet adamı', nefes: 'Yeni bir nefes', kriz: 'Kriz yöneticisi' }[bio.why],
-    hist.filter(p => p.status === 'kept').length >= 2 && 'Sözünün eri',
-    hist.filter(p => p.status === 'broken').length >= 2 && 'Sözü tartışılan',
-    nations.some(n => n.atWar) && 'Savaş dönemi lideri',
-    nations.reduce((a, n) => a + (n.treaties || []).length, 0) >= 2 && 'Masada güçlü',
-    state.city?.pressStance === 'free' && 'Basına açık',
-    state.city?.pressStance === 'strict' && 'Basını sıkı tutan',
-    state.meta.turn - (state.city?.lastSquareVisitTurn ?? -99) <= 3 && 'Meydanlara inen'
-  ].filter(Boolean);
-  const night = {
-    cagirdi: 'O gece hemen yardım çağırdın; son sözünü kimseye söylemedin.',
-    duraksadi: 'O gece bir an duraksadın.',
-    toparladi: 'O gece yardım çağırmadan önce odayı toparladın.'
-  }[bio.night];
-  const decisions = Object.values(STORY_ARC_DEFS).flatMap(def => (state.storyArcs?.arcs?.[def.id]?.history || []).map(h => `${def.title}: ${h.choiceTitle}`));
-  const list = (title, items, empty) => `<h3 style="margin:14px 0 4px;font-weight:800;color:#881337">${title}</h3>${items.length ? items.map(x => `<div style="padding:3px 0;border-bottom:1px solid #e6d9bf">${x}</div>`).join('') : `<div style="opacity:.7">${empty}</div>`}`;
-  const page = document.createElement('div');
-  page.id = 'character-page';
-  page.style.cssText = 'position:fixed;inset:0;z-index:60;background:rgba(12,8,5,.75);display:flex;align-items:center;justify-content:center;padding:12px';
-  page.innerHTML = `<div style="background:#fdf9f0;color:#3f2e1f;border-radius:14px;width:min(640px,100%);max-height:90vh;overflow-y:auto;padding:18px;font-size:12.5px">
-    <div style="display:flex;gap:16px;align-items:center">
-      <div style="position:relative;width:112px;height:140px;border-radius:10px;background:#2b1d12;color:#e0a846;display:flex;align-items:center;justify-content:center;font-size:48px;font-weight:700;overflow:hidden;flex:none">${name[0]}
-        <img alt="" src="https://cdn.jsdelivr.net/gh/Bafu-21/Paladya1974@main/karakter_portre.png" onerror="this.remove()" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover"></div>
-      <div style="flex:1"><div style="font-size:20px;font-weight:800">${escapeHtml(name)}</div><div>${state.meta.year - 1932} yaşında • Paladya Cumhurbaşkanı</div>
-        <div style="margin-top:8px">${traits.map(t => `<span style="display:inline-block;border:1px solid #881337;border-radius:999px;padding:2px 9px;margin:2px">${t}</span>`).join('')}</div></div>
-      <button type="button" data-close style="align-self:flex-start;font-size:18px;cursor:pointer">✕</button>
-    </div>
-    ${list('Geçmişin', (bio.traits || []).map(t => `<b>${t.year}</b> — ${t.label}`), 'Kayıtlı geçmiş yok.')}
-    ${list('Yalnız senin bildiğin', night ? [night] : [], '—')}
-    ${list('Verdiğin büyük kararlar', decisions, 'Henüz büyük bir karar vermedin.')}
-  </div>`;
-  page.addEventListener('click', e => { if (e.target === page || e.target.closest('[data-close]')) page.remove(); });
-  document.body.appendChild(page);
-}
-
-// ---- Liman, matbaa ve meydan ----
-function addLandmarkExtras(kind) {
-  const card = document.getElementById('palace-object-card');
-  if (!card) return;
-  const host = card.querySelector('.overflow-y-auto') || card;
-  state.city.cd = state.city.cd || {};
-  const ready = (key, months) => state.meta.turn - (state.city.cd[key] ?? -99) >= months;
-  const m = state.macro;
-  const actions = {};
-  const button = (key, label, months, res, cost, apply) => {
-    actions[key] = { res, cost, apply };
-    return `<button type="button" data-city="${key}" ${ready(key, months) ? '' : 'disabled'} style="display:block;width:100%;margin-top:6px;padding:8px;border:1px solid #881337;border-radius:8px;cursor:pointer;opacity:${ready(key, months) ? 1 : .45}">${label}${ready(key, months) ? '' : ' (henüz hazır değil)'}</button>`;
-  };
-  let html = '';
-  if (kind === 'press') {
-    const war = Object.entries(state.world.nations).find(([, n]) => n.atWar);
-    const wound = Object.values(state.world.provinces).find(p => p.disaster);
-    const news = state.city.pressStance === 'strict'
-      ? ['Hükümet Sesi: “Cumhurbaşkanı duruma hâkim”', 'Halkın Postası: “Cumhurbaşkanı duruma hâkim”', 'Liman Gazetesi: (sansür nedeniyle boş sütun)']
-      : [`Hükümet Sesi: “${m.stability >= 60 ? 'Ülkede huzur sürüyor' : 'Köşk sükûnet çağrısı yaptı'}”`,
-         `Halkın Postası: “${m.inflation >= 10 ? `Pazarda yangın: enflasyon %${m.inflation.toFixed(1)}` : 'Fiyatlar nihayet dizginlendi'}”`,
-         `Liman Gazetesi: “${war ? `${NATION_DEFS[war[0]].name} cephesinden haberler` : wound ? wound.disaster.title : 'İç Deniz’de sefer trafiği olağan'}”`];
-    html = `<b>Bugünün manşetleri</b>${news.map(n => `<div style="padding:4px 0;border-bottom:1px solid #d9c9a8">${n}</div>`).join('')}`
-      + button('presser', 'Basın toplantısı düzenle (1 SP, Meşruiyet artar)', 1, 'politicalCapital', 1, () => { m.legitimacy = Math.min(100, m.legitimacy + (state.city.pressStance === 'free' ? 3 : 2)); });
-  } else if (kind === 'square') {
-    const low = VOTER_DEFS.map(v => [v, state.voters[v.id]?.happiness ?? 50]).sort((a, b) => a[1] - b[1]).slice(0, 3);
-    html = `<b>Meydanda en çok yakınanlar</b>${low.map(([v, h], i) => `<div style="padding:4px 0">${v.name} (memnuniyet %${Math.round(h)})${button('listen' + i, `${v.name} temsilcisini dinle (1 SP)`, 1, 'politicalCapital', 1, () => { state.voters[v.id].happiness = Math.min(100, h + 5); })}</div>`).join('')}`;
-  } else if (kind === 'harbor') {
-    const names = { trade: 'ticaret', energy: 'enerji', nap: 'saldırmazlık', alliance: 'ittifak' };
-    html = `<b>Ticaret ortakları</b>${Object.entries(state.world.nations).map(([id, n]) => `<div style="display:flex;justify-content:space-between;padding:3px 0"><span>${NATION_DEFS[id]?.name || id}</span><span>ilişki ${n.relation} • ${n.atWar ? 'savaş' : (n.treaties || []).map(t => names[t] || t).join(', ') || 'anlaşma yok'}</span></div>`).join('')}`
-      + button('customs', 'Gümrük denetimi (1 SP, +15 M$)', 3, 'politicalCapital', 1, () => { m.treasury += 15; })
-      + button('fair', 'İhracat fuarı (20 M$, Büyüme +0,3)', 6, 'treasury', 20, () => { m.gdpGrowth = Number((m.gdpGrowth + 0.3).toFixed(1)); });
-  }
-  if (!html) return;
-  host.insertAdjacentHTML('beforeend', `<div style="margin-top:12px;padding:10px;border-top:2px solid #881337">${html}</div>`);
-  host.querySelectorAll('[data-city]').forEach(b => b.addEventListener('click', () => {
-    const key = b.dataset.city;
-    const a = actions[key];
-    if (m[a.res] < a.cost) { showToast(a.res === 'treasury' ? 'Hazine yetersiz.' : 'SP yetersiz.', 'rose'); return; }
-    m[a.res] -= a.cost;
-    a.apply();
-    state.city.cd[key] = state.meta.turn;
-    saveState();
-    renderAll();
-    openCityLandmark(kind);
-  }));
-}
-
 export function openCityLandmark(kind) {
-  queueMicrotask(() => addLandmarkExtras(kind));
   const overlay = document.getElementById('palace-object-overlay');
   const card = document.getElementById('palace-object-card');
   if (!overlay || !card) return;
@@ -1472,7 +1380,30 @@ export function openPalaceObject(kind) {
           `).join('') : '<div class="text-center text-[#7a644b] py-6">Henüz kayıt bulunmuyor.</div>'}
         </div>`;
     } else if (ui.diaryTab === 'goals') {
+      const curApp = getOverallApproval();
+      const netBal = state.macro.income - state.macro.expense;
+      const autoGoals = [
+        { label: 'Enflasyonu %10,0 altına düşür', cur: `%${state.macro.inflation.toFixed(1)}`, done: state.macro.inflation < 10.0 },
+        { label: 'Aylık bütçeyi artıya geçir', cur: `${netBal >= 0 ? '+' : ''}${Math.round(netBal)} M$/ay`, done: netBal >= 0 },
+        { label: 'Halk desteğini %55 üzerine çıkar', cur: `%${curApp}`, done: curApp >= 55 },
+        { label: 'İstikrarı %70 seviyesine taşı', cur: `%${Math.round(state.macro.stability)}`, done: state.macro.stability >= 70 },
+        { label: 'Aktif büyük krizleri (%25+) söndür', cur: `${activeCrises} aktif kriz`, done: activeCrises === 0 }
+      ];
       tabContent = `
+        <div class="space-y-2">
+          <div class="text-[10.5px] font-bold uppercase tracking-wider text-amber-900/75">1974 Devlet Hedefleri (Canlı Takip)</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            ${autoGoals.map(g => `
+              <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl border ${g.done ? 'bg-emerald-50/80 border-emerald-300 text-emerald-950' : 'bg-white/75 border-[#dfd2bc] text-[#2c2117]'}">
+                <div class="flex items-center gap-2 min-w-0">
+                  <span class="text-sm shrink-0">${g.done ? '✅' : '⏳'}</span>
+                  <span class="text-[11.5px] font-semibold leading-snug">${g.label}</span>
+                </div>
+                <span class="text-[10.5px] font-mono-num font-bold shrink-0 ${g.done ? 'text-emerald-700' : 'text-amber-900/80'}">${g.cur}</span>
+              </div>
+            `).join('')}
+          </div>
+        </div>
         <div class="space-y-2 pt-2 border-t border-[#dfd2bc]">
           <div class="text-[10.5px] font-bold uppercase tracking-wider text-amber-900/75">Kişisel Strateji & Hatırlatma Listesi</div>
           <div class="flex gap-1.5">
@@ -2347,7 +2278,7 @@ export function renderPolicyLedger() {
     }
   }
 
-  // 1. Clean 3-Tab Header on Left Page (Bakanlar Masası | Kabine | Yasalar ve Politikalar)
+  // 1. Clean 3-Tab Header on Left Page (Bakanlar Masası | Kabine | Mevzuat Arşivi)
   const cabAlerts = (state.cabinet?.ministers || []).filter(m => !m || m.activeUltimatum || m.corruptionState === 'discovered' || m.corruptionState === 'leaked').length;
   const tabBar = document.getElementById('ledger-tab-bar');
   if (tabBar) {
@@ -2361,7 +2292,7 @@ export function renderPolicyLedger() {
         ${cabAlerts ? `<span class="px-1.5 py-0 rounded-full text-[9.5px] font-mono-num bg-rose-600 text-white animate-pulse">${cabAlerts}</span>` : ''}
       </button>
       <button type="button" data-ledger-tab="archive" class="ledger-tab ${ui.ledgerTab === 'archive' ? 'active' : ''} px-2.5 py-1.5 rounded-lg text-[11px] font-bold cursor-pointer">
-        📚 Yasalar
+        📚 Mevzuat
       </button>
     `;
     tabBar.querySelectorAll('[data-ledger-tab]').forEach(btn => {
@@ -2377,7 +2308,7 @@ export function renderPolicyLedger() {
     });
   }
 
-  // 2. Toggle Filter Row (only in Yasalar ve Politikalar)
+  // 2. Toggle Filter Row (only in Mevzuat Arşivi)
   const filterRow = document.getElementById('ledger-filter-row');
   if (filterRow) {
     if (ui.ledgerTab !== 'archive') {
@@ -4994,11 +4925,6 @@ function applyTutorialFocus() {
   const known = new Set(['policies', ...ONBOARDING_STEPS.slice(0, (t?.step || 0) + 1).map(x => x.screen)]);
   document.querySelectorAll('.quick-nav-btn[data-nav-screen]').forEach(b => { b.style.display = !on || known.has(b.dataset.navScreen) ? '' : 'none'; });
   ['btn-city-open-palace', 'btn-city-enter-parl', 'btn-city-leave-map'].forEach(id => { const b = document.getElementById(id); if (b) b.style.display = on ? 'none' : ''; });
-  document.querySelectorAll('header button').forEach(b => {
-    if (b.classList.contains('quick-nav-btn') || ['btn-next-turn', 'btn-sound', 'btn-settings'].includes(b.id)) return;
-    b.style.pointerEvents = on ? 'none' : '';
-    b.style.opacity = on ? '0.45' : '';
-  });
   const next = document.getElementById('btn-next-turn');
   if (next) next.style.visibility = !on || step?.advance ? '' : 'hidden';
   document.querySelectorAll('.city-hotspot').forEach(h => {
@@ -5028,7 +4954,6 @@ export function renderOnboardingBriefing() {
   const notes = t.notes.map(n => `<li class="mb-1">${n}</li>`).join('');
   if (state.meta.gameOver || (!t.active && !notes)) { widget.classList.add('hidden'); return; }
   widget.classList.remove('hidden');
-  widget.style.cssText = t.active && step?.intro ? 'left:50%;bottom:50%;transform:translate(-50%,50%)' : '';
   const box = 'pointer-events-auto max-w-[calc(100vw-24px)] rounded-xl border border-amber-900/40 bg-[#fdf9f0] text-[#3f2e1f] shadow-xl';
   if (!t.active || !step) {
     widget.innerHTML = `<details class="${box} p-2 text-xs"><summary class="cursor-pointer font-bold">📒 Suna’nın Notları</summary><ul class="mt-2 w-[280px] max-h-[40vh] overflow-y-auto">${notes}</ul></details>`;
@@ -5054,19 +4979,6 @@ export function renderOnboardingBriefing() {
 }
 
 export function initOnboardingEvents() {
-  // Karakter düğmesi Köşk yerine karakter sayfasını açar
-  document.addEventListener('click', e => {
-    if (!e.target.closest('#btn-open-character')) return;
-    e.stopPropagation();
-    sfxClick();
-    openCharacterPage();
-  }, true);
-  document.getElementById('btn-nav-laws')?.addEventListener('click', () => {
-    sfxClick();
-    ui.ledgerTab = 'archive';
-    transitionToScreen('policy-desk');
-    renderPolicyLedger();
-  });
   // Bakan krizleri Köşk’te görüşülür
   document.addEventListener('click', e => {
     if (e.target.closest('#btn-open-corrupt-modal, #btn-open-ultimatum-modal') && ui.activeScreen !== 'palace') transitionToScreen('palace');
@@ -5112,38 +5024,7 @@ export function updateNavBadges() {
   });
 }
 
-export function getStateGoals() {
-  const curApp = getOverallApproval();
-  const netBal = state.macro.income - state.macro.expense;
-  const crises = Object.values(state.crises || {}).filter(c => c && c.severity >= 25).length;
-  return [
-    { label: 'Enflasyonu %10 altına düşür', cur: `%${state.macro.inflation.toFixed(1)}`, done: state.macro.inflation < 10 },
-    { label: 'Aylık bütçeyi artıya geçir', cur: `${netBal >= 0 ? '+' : ''}${Math.round(netBal)} M$`, done: netBal >= 0 },
-    { label: 'Halk desteği %55 üstü', cur: `%${curApp}`, done: curApp >= 55 },
-    { label: 'İstikrar %70', cur: `%${Math.round(state.macro.stability)}`, done: state.macro.stability >= 70 },
-    { label: 'Büyük krizleri söndür', cur: `${crises} aktif`, done: crises === 0 }
-  ];
-}
-
-// Ana sayfanın sol üstündeki hedef paneli
-export function renderHomeGoals() {
-  const screen = document.getElementById('screen-policies');
-  if (!screen) return;
-  let box = document.getElementById('home-goals');
-  if (!box) {
-    box = document.createElement('details');
-    box.id = 'home-goals';
-    box.open = window.innerWidth >= 900;
-    box.style.cssText = 'position:absolute;top:12px;left:12px;z-index:20;width:250px;max-width:70vw;background:rgba(20,13,8,.86);color:#fdf6e7;border:1px solid rgba(224,168,70,.45);border-radius:10px;padding:8px 10px;font-size:11.5px';
-    screen.appendChild(box);
-  }
-  const goals = getStateGoals();
-  box.innerHTML = `<summary style="cursor:pointer;font-weight:800;letter-spacing:.08em;color:#e0a846">HEDEFLER ${goals.filter(g => g.done).length}/${goals.length}</summary>${goals.map(g => `
-    <div style="display:flex;justify-content:space-between;gap:8px;margin-top:6px;${g.done ? 'color:#86efac' : ''}"><span>${g.done ? '✓' : '○'} ${g.label}</span><b style="white-space:nowrap">${g.cur}</b></div>`).join('')}`;
-}
-
 export function renderAll() {
-  renderHomeGoals();
   updateNavBadges();
   renderOnboardingBriefing();
   renderGameOverModal();

@@ -500,3 +500,60 @@
 #main-menu-overlay button svg, #main-menu-overlay button i[data-lucide] { display: none !important; }
 #main-menu-overlay:not(.hidden) { display: flex; position: fixed; inset: 0; } #main-menu-overlay aside { display: flex; flex-direction: column; }
 #main-menu-overlay aside button[id^="btn-mm-"] { width: 100%; } #main-menu-overlay aside h1 { color: #fdf6e7 !important; }
+
+/* ==========================================================
+   PALADYA 1974 — ARAYÜZ REVİZYONU
+   Matbaa mürekkebi, ceviz, pirinç ve arşiv kâğıdı.
+   Oyun mantığına ve görsel varlıklara dokunmaz.
+   ========================================================== */
+:root {
+  --pal-ink: #28231d; --pal-walnut: #211a14; --pal-paper: #e9dfca;
+  --pal-paper-light: #f4eddf; --pal-olive: #394234; --pal-burgundy: #762c32;
+  --pal-brass: #a58a54; --pal-shadow: 0 9px 24px rgba(24,16,9,.22);
+}
+html, body { background-color: #29231d; color: var(--pal-ink); }
+body { font-family: Georgia, 'Times New Roman', serif; }
+.font-display { font-family: 'Oswald', 'Arial Narrow', sans-serif; }
+.font-mono-num { font-family: 'IBM Plex Mono', monospace; }
+.game-hud-panel, .lg2-panel {
+  background: linear-gradient(180deg, rgba(244,237,223,.985), rgba(226,214,190,.985)) !important;
+  border: 1px solid rgba(115,86,48,.62) !important; border-radius: 5px !important;
+  box-shadow: var(--pal-shadow), inset 0 1px rgba(255,255,255,.72) !important;
+  backdrop-filter: none !important; -webkit-backdrop-filter: none !important;
+}
+.ledger-tab, .quick-nav-btn { border-radius: 3px !important; font-family: 'Oswald',sans-serif; letter-spacing: .035em; }
+.ledger-tab.active, .quick-nav-btn.active { background: var(--pal-walnut) !important; color: var(--pal-paper-light) !important; border-color: var(--pal-brass) !important; box-shadow: inset 0 0 0 1px rgba(165,138,84,.35) !important; }
+button:not(.city-hotspot):not(#btn-parl-exit-door):not(#btn-palace-exit-door):not(.door-control):not(.map-control) {
+  border-radius: 3px !important; font-family: 'Oswald','Arial Narrow',sans-serif; letter-spacing: .025em;
+  transition: background-color .14s ease,border-color .14s ease,color .14s ease,transform .14s ease,box-shadow .14s ease !important;
+}
+button:not(:disabled):not(.city-hotspot):not(#btn-parl-exit-door):not(#btn-palace-exit-door):not(.door-control):not(.map-control):active { transform: translateY(1px); }
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible { outline: 2px solid var(--pal-brass) !important; outline-offset: 2px; }
+button:disabled { cursor: not-allowed; filter: saturate(.55); opacity: .62; }
+.bg-slate-900,.bg-gray-900,.bg-zinc-900 { background-color: var(--pal-walnut) !important; }
+.bg-indigo-600,.bg-blue-600,.bg-sky-600,.bg-amber-900 { background-color: var(--pal-burgundy) !important; border-color: #5e2026 !important; color: #fff8ea !important; }
+.bg-indigo-600:hover,.bg-blue-600:hover,.bg-sky-600:hover,.bg-amber-900:hover { background-color: #8a383e !important; }
+.text-indigo-600,.text-blue-600,.text-sky-600 { color: var(--pal-burgundy) !important; }
+.border-indigo-500,.border-blue-500,.border-sky-500 { border-color: var(--pal-brass) !important; }
+.bg-emerald-600,.bg-green-600 { background-color: var(--pal-olive) !important; color: #fbf4e5 !important; }
+.bg-emerald-600:hover,.bg-green-600:hover { background-color: #4b5942 !important; }
+input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),select,textarea {
+  border-radius: 3px !important; border: 1px solid rgba(110,83,49,.48) !important;
+  background: #fbf6e9 !important; color: var(--pal-ink) !important; box-shadow: inset 0 1px 2px rgba(48,34,18,.08);
+}
+input[type="range"] { accent-color: var(--pal-burgundy) !important; }
+.rounded-2xl,.rounded-xl { border-radius: 5px !important; }
+.rounded-lg { border-radius: 4px !important; }
+.shadow-xl,.shadow-2xl,.shadow-lg { box-shadow: 0 7px 18px rgba(30,20,11,.17) !important; }
+.border-slate-200,.border-slate-100 { border-color: rgba(110,83,49,.28) !important; }
+.bg-white,.bg-white\/95,.bg-slate-50,.bg-gray-50 { background-color: rgba(250,245,233,.94) !important; }
+.text-slate-900,.text-slate-800,.text-gray-900 { color: #2b241c !important; }
+.text-slate-500,.text-slate-600,.text-gray-500 { color: #76664f !important; }
+#fin-investment-panel > div { background: linear-gradient(180deg,#f7f0e2,#e9ddc5) !important; border: 1px solid rgba(133,101,58,.42) !important; border-left: 3px solid var(--pal-olive) !important; border-radius: 3px !important; box-shadow: 0 2px 7px rgba(40,27,13,.09); }
+#fin-investment-panel button { background: var(--pal-olive) !important; border: 1px solid #283126 !important; color: #f8f0df !important; border-radius: 2px !important; padding: 8px 11px !important; }
+#fin-investment-panel button:hover:not(:disabled) { background: #4a5841 !important; }
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: rgba(65,48,29,.10); }
+::-webkit-scrollbar-thumb { background: #9b845e; border: 2px solid #e9dfca; border-radius: 2px; }
+::selection { background: rgba(118,44,50,.22); color: #211a14; }
+@media (prefers-reduced-motion: reduce) { *,*::before,*::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; transition-duration: .01ms !important; } }

@@ -153,27 +153,36 @@ export function createPaladyaBannerTexture(THREE) {
   const c = document.createElement('canvas');
   c.width = 512; c.height = 256;
   const ctx = c.getContext('2d');
-  // Güncel Paladya bayrağı: kırmızı zemin, mavi hilal, sekiz köşeli yeşil yıldız (36x24 çizim)
-  ctx.fillStyle = '#9b111e';
+  // Paladya Republic Flag: Deep Navy, Warm Gold band, Crimson accent + Brass Emblem
+  ctx.fillStyle = '#192a46';
   ctx.fillRect(0, 0, 512, 256);
-  ctx.save();
-  ctx.translate(64, 0);
-  ctx.scale(384 / 36, 256 / 24);
-  ctx.fillStyle = '#2563eb';
+  ctx.fillStyle = '#d49a35';
+  ctx.fillRect(0, 96, 512, 64);
+  ctx.fillStyle = '#8b1e2f';
+  ctx.fillRect(0, 156, 512, 100);
+  // Subtle gold frame
+  ctx.strokeStyle = '#f3cf7a';
+  ctx.lineWidth = 8;
+  ctx.strokeRect(10, 10, 492, 236);
+  // Center Emblem Circle + 8-point Republic Star
   ctx.beginPath();
-  ctx.moveTo(6.2, 13.2);
-  ctx.quadraticCurveTo(18, 23.2, 29.8, 13.2);
-  ctx.quadraticCurveTo(18, 18.4, 6.2, 13.2);
+  ctx.arc(256, 128, 44, 0, Math.PI * 2);
+  ctx.fillStyle = '#1b1410';
   ctx.fill();
-  ctx.fillStyle = '#16a34a';
+  ctx.lineWidth = 4;
+  ctx.strokeStyle = '#f3cf7a';
+  ctx.stroke();
+  ctx.fillStyle = '#f5d061';
   ctx.beginPath();
   for (let i = 0; i < 16; i++) {
-    const r = i % 2 === 0 ? 4.8 : 2.2;
-    const ang = (i * Math.PI) / 8 - Math.PI / 2;
-    ctx.lineTo(18 + Math.cos(ang) * r, 9 + Math.sin(ang) * r);
+    const r = (i % 2 === 0) ? 28 : 11;
+    const a = (i * Math.PI) / 8 - Math.PI / 2;
+    const px = 256 + Math.cos(a) * r;
+    const py = 128 + Math.sin(a) * r;
+    if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
   }
+  ctx.closePath();
   ctx.fill();
-  ctx.restore();
   return new THREE.CanvasTexture(c);
 }
 
@@ -806,7 +815,7 @@ export function openParliamentPromiseModal(partyId) {
       sfxClick();
       state.macro.politicalCapital -= 1;
       pSt.relation = clamp(pSt.relation + 12, -100, 100);
-      pSt.lobbyBonus = Math.min(45, (pSt.lobbyBonus || 0) + 26);
+      pSt.lobbyBonus = Math.min(35, (pSt.lobbyBonus || 0) + 18);
       addPromiseToLedger({
         scope: 'parliament',
         targetId: pDef.id,

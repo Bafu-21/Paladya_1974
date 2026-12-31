@@ -21,6 +21,11 @@
 
 **Görsel deposu** `Bafu-21/Paladya1974`: prolog görselleri (`prolog_o_gece.jpg` dahil), jsDelivr ile yüklenir.
 
+## Ekonomi Güncellemesi
+- Maliye ekranında sektörel gelir/gider dengesi ayrı gösterilir.
+- Doğrudan kamu yatırımları: sanayi, tarım, enerji, ulaşım ve hizmetler; her alanda en fazla 5 yatırım.
+- Yatırım maliyeti anında hazineden düşer ve proje başına aylık gelir bütçe hesaplarına eklenir.
+
 ## Kimlikler
 - Ülkeler: `ostovya`, `serona`, `sarmatya`, `cerpi`, `mantro`, `kaldor`; oyuncu `player`.
 - Vilayet önekleri: `pa_` (Paladya), `se_`, `ce_`, `ma_` ve diğerleri.
