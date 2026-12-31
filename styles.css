@@ -557,3 +557,23 @@ input[type="range"] { accent-color: var(--pal-burgundy) !important; }
 ::-webkit-scrollbar-thumb { background: #9b845e; border: 2px solid #e9dfca; border-radius: 2px; }
 ::selection { background: rgba(118,44,50,.22); color: #211a14; }
 @media (prefers-reduced-motion: reduce) { *,*::before,*::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; scroll-behavior: auto !important; transition-duration: .01ms !important; } }
+
+/* Tek ay ilerleme; basın arşivi kaldırıldı */
+#turn-step-select, #btn-history { display: none !important; }
+
+/* Açık zeminlerde soluk yazıları koyulaştır */
+:is(header, .game-hud-panel, #screen-map, #screen-parliament, #screen-policy-desk, [id^="modal-"]) :is(.text-slate-400, .text-slate-500) { color: #4f473c !important; }
+:is(header, .game-hud-panel, #screen-map) :is(.text-amber-600, .text-amber-600\/80, .text-amber-700) { color: #7a3e06 !important; }
+textarea::placeholder { color: #665d50 !important; opacity: 1; }
+
+/* Diplomasi seçenekleri alt alta */
+.grid:has(> .dip-act-btn) { grid-template-columns: 1fr !important; }
+
+#talk-dock { position: fixed; right: 12px; bottom: 64px; z-index: 45; display: flex; flex-direction: column; gap: 6px; max-width: 75vw; }
+#talk-dock button, #stat-tip { background: #E8DDC5; color: #28231D; border: 1px solid #A58A54; border-left: 5px solid #762C32; border-radius: 3px; padding: 8px 12px; font: 700 13px Georgia, serif; box-shadow: 0 6px 18px rgba(0,0,0,.35); cursor: pointer; }
+#stat-tip { position: fixed; left: 50%; bottom: 20px; transform: translateX(-50%); z-index: 100; width: min(360px, 92vw); }
+#sector-status { margin: 10px 0; color: #28231D; font-size: 12px; }
+#sector-status h4 { font: 700 14px Georgia, serif; }
+.sector-row { display: flex; flex-direction: column; padding: 6px 0; border-top: 1px solid #A58A54; }
+.sector-row button { align-self: flex-start; margin-top: 4px; background: #343B30; color: #E8DDC5; border-radius: 2px; padding: 6px 12px; font-weight: 700; cursor: pointer; }
+.sector-row button:disabled { background: #cfc6b0; color: #4f473c; cursor: default; }

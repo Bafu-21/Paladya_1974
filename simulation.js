@@ -1,3 +1,4 @@
+import { investmentIncomes, investmentIncomeTotal } from './investments.js';
 import { collectDossiers } from './dossiers.js';
 import { inTruce } from './state.js';
 import { openNextEvent } from './main.js';
@@ -426,6 +427,7 @@ export function calcBudgetBreakdown() {
     expense += Math.round(Math.abs(state.macro.treasury) * 0.035);
   }
   expense += state.espionage.upgrades.length * 8;
+  income += investmentIncomeTotal();
   return { income: Math.round(income), expense: Math.round(expense), net: Math.round(income - expense) };
 }
 
@@ -659,6 +661,10 @@ export function calcDetailedBudget() {
   }
 
   expenses.sort((a, b) => b.amount - a.amount);
+  investmentIncomes().forEach(r => {
+    incomes.push(r);
+    if (sectorMap[r.cat]) sectorMap[r.cat].income += r.amount;
+  });
   incomes.sort((a, b) => b.amount - a.amount);
   const totalExp = expenses.reduce((s, x) => s + x.amount, 0) || 1;
   const totalInc = incomes.reduce((s, x) => s + x.amount, 0) || 1;

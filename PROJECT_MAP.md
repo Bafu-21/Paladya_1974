@@ -18,6 +18,8 @@
 | `map.js` | Harita, diplomasi, istihbarat, vilayet olaylarına müdahale |
 | `parliament.js` | Meclis sahnesi, yasalar, kulis |
 | `dossiers.js` | Köşk’teki “Bu Ayın Dosyaları” gündemi |
+| `investments.js` | Doğrudan kamu yatırımları (maliyet, gelir, sınır) |
+| `ui-fixes.js` | Bekleyen görüşmeler, üst çubuk açıklamaları, maliye alan özeti |
 | `PROJECT_MAP.md` | Bu harita |
 
 **Görsel deposu** `Bafu-21/Paladya1974`: prolog görselleri (`prolog_o_gece.jpg` dahil), jsDelivr ile yüklenir.

@@ -4,7 +4,8 @@
  * arayüzleri, ana render döngüsü ve olay bağlantıları.
  */
 
-import { renderDossierDesk } from './dossiers.js';
+import { renderDossierDesk, collectDossiers } from './dossiers.js';
+import { parkTalk, renderTalkDock, renderSectorStatus } from './ui-fixes.js';
 import {
   CRISIS_DEFS,
   FACTOR_NODES,
@@ -742,6 +743,7 @@ export function buildTreasurySparkSVG(hist) {
 
 export function renderFinanceModal() {
   const det = calcDetailedBudget();
+  renderSectorStatus(det, () => { renderAll(); renderFinanceModal(); });
   const hist = ensureFinanceHistory();
   const netTone = det.net >= 0 ? 'text-emerald-700 bg-emerald-50 border-emerald-200' : 'text-rose-700 bg-rose-50 border-rose-200';
   const treasTone = state.macro.treasury >= 0 ? 'text-sky-800 bg-sky-50 border-sky-200' : 'text-rose-700 bg-rose-50 border-rose-200';
@@ -5140,11 +5142,24 @@ export function renderHomeGoals() {
     screen.appendChild(box);
   }
   const goals = getStateGoals();
+  const x = state.macro;
+  const problems = [
+    x.treasury < 0 && 'Hazine açıkta',
+    x.unemployment >= 11.5 && `İşsizlik yüksek: %${x.unemployment.toFixed(1)}`,
+    x.stability < 35 && 'İstikrar tehlikeli düzeyde',
+    x.energyCost >= 68 && 'Enerji maliyeti yüksek',
+    ...Object.entries(state.world.nations).filter(([, n]) => n.atWar).map(([id]) => `Savaş: ${NATION_DEFS[id].fullName}`),
+    ...collectDossiers().map(d => d.title)
+  ].filter(Boolean);
+  box.style.maxHeight = '70%';
+  box.style.overflow = 'auto';
   box.innerHTML = `<summary style="cursor:pointer;font-weight:800;letter-spacing:.08em;color:#e0a846">HEDEFLER ${goals.filter(g => g.done).length}/${goals.length}</summary>${goals.map(g => `
     <div style="display:flex;justify-content:space-between;gap:8px;margin-top:6px;${g.done ? 'color:#86efac' : ''}"><span>${g.done ? '✓' : '○'} ${g.label}</span><b style="white-space:nowrap">${g.cur}</b></div>`).join('')}`;
+  box.innerHTML += `<div style="margin-top:10px;font-weight:800;color:#e0a846">Güncel sorunlar (${problems.length})</div>${problems.map(p => `<div style="margin-top:4px">${String(p).replace(/&/g, '&amp;').replace(/</g, '&lt;')}</div>`).join('') || '<div style="margin-top:4px">Acil sorun yok.</div>'}`;
 }
 
 export function renderAll() {
+  renderTalkDock();
   renderHomeGoals();
   updateNavBadges();
   renderOnboardingBriefing();
@@ -5775,11 +5790,15 @@ document.getElementById('modal-story-dossiers')?.addEventListener('click', (e) =
     document.getElementById('modal-negotiation').classList.add('hidden');
     ui.activeNegModal = null;
   });
+  const minBtn = document.createElement('button');
+  minBtn.type = 'button';
+  minBtn.textContent = 'Küçült';
+  minBtn.className = 'ml-auto mr-3 text-xs font-bold text-slate-800 border border-slate-300 rounded px-2 py-1 cursor-pointer';
+  minBtn.addEventListener('click', parkTalk);
+  document.getElementById('btn-close-negotiation').before(minBtn);
+  // Dışarı dokunmak görüşmeyi silmez, beklemeye alır
   document.getElementById('modal-negotiation').addEventListener('click', e => {
-    if (e.target === e.currentTarget) {
-      e.currentTarget.classList.add('hidden');
-      ui.activeNegModal = null;
-    }
+    if (e.target === e.currentTarget) parkTalk();
   });
 
   document.querySelectorAll('.map-sub-btn').forEach(btn => {

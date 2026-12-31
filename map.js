@@ -1,3 +1,4 @@
+import { resumeParked } from './ui-fixes.js';
 import { inTruce } from './state.js';
 /**
  * PALADYA 1974 — Organik Bölge Haritası Çizimi, Diplomasi ve İstihbarat Panelleri
@@ -1290,6 +1291,7 @@ export function renderNegotiationModal() {
 }
 
 export function openNegotiationModal(nId, action) {
+  if (resumeParked(nId, action)) return;
   const def = NATION_DEFS[nId];
   const st = state.world.nations[nId];
   const meta = NEG_META[action] || NEG_META.trade;
