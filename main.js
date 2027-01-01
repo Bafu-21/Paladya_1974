@@ -3151,12 +3151,11 @@ export function renderLedgerAgendaLeft(container) {
             : (d.urgency === 'Reform' ? 'bg-teal-900/12 text-teal-900 border-teal-900/25' : 'bg-amber-900/12 text-amber-900 border-amber-900/25');
           return `
             <button type="button" data-ledger-dossier="${d.id}" class="w-full text-left p-3 rounded-xl border transition cursor-pointer ${isSel ? 'bg-[#fffaf0] border-[#92400e] shadow-sm ring-1 ring-[#92400e]/30' : 'bg-[#fffaf0]/60 hover:bg-[#fffaf0]/90 border-[#8b6843]/25'}">
-              <div class="flex items-center justify-between gap-2 mb-1">
-                <span class="text-[10px] font-extrabold uppercase tracking-wider text-[#7c5e3c] truncate">${d.icon} ${d.ministry}</span>
-                <span class="text-[9.5px] font-extrabold px-1.5 py-0.5 rounded border ${urgCls} shrink-0">${d.urgency}</span>
+              <div class="flex items-start justify-between gap-2">
+                <span class="text-[13px] font-extrabold text-[#2b2118] leading-snug">${d.title}</span>
+                <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded border ${urgCls} shrink-0">${d.urgency}</span>
               </div>
-              <div class="text-[13px] font-extrabold text-[#2b2118] leading-snug">${d.title}</div>
-              <p class="text-[11px] text-[#5c4732] mt-1 line-clamp-2 leading-relaxed">${d.brief}</p>
+              <div class="text-[11px] text-[#5c4732]">${d.icon} ${d.ministry}</div>
             </button>
           `;
         }).join('')}
@@ -3175,8 +3174,7 @@ export function renderLedgerAgendaLeft(container) {
   container.innerHTML = `
     ${crisisStripHtml}
     <div class="text-[10px] font-extrabold uppercase tracking-wider text-[#6b5035] mb-1.5 flex items-center justify-between">
-      <span>İmza Bekleyen Bakanlık Dosyaları</span>
-      <span class="font-normal normal-case text-[#8b7355]">Seç & sağda imzala</span>
+      <span>Gündem · ${dossiers.length} bekleyen dosya</span>
     </div>
     ${dossiersHtml}
   `;
@@ -3294,6 +3292,24 @@ export function renderLedgerRightDossier(container, dossierId) {
       <input type="range" class="w-full" data-slide="${idx}" data-pid="${p.id}" min="${min}" max="${max}" step="${step}" value="${val}"></label>`;
   }).join('');
 
+  const summarize = opt => {
+    const cost = [opt.spCost > 0 ? `${opt.spCost} SP` : ''];
+    const gain = [];
+    const put = (name, v, unit = '') => { if (v) (v > 0 ? gain : cost).push(`${name} ${v > 0 ? '+' : ''}${v}${unit}`); };
+    const ef = opt.effects || {};
+    put('Hazine', ef.treasury, ' M$');
+    put('İstikrar', ef.stability);
+    put('Meşruiyet', ef.legitimacy);
+    put('İtibar', ef.prestige);
+    (opt.voters || []).forEach(v => put(VOTER_DEFS.find(x => x.id === v.id)?.name || v.id, v.delta));
+    const changes = (opt.policyChanges || []).map(pc => POLICY_DEFS.find(x => x.id === pc.id)).filter(Boolean)
+      .map(p => p.track === 'parliament' ? `${p.short} (Meclis onayı)` : p.short);
+    if (changes.length) cost.push(`politika değişir: ${changes.join(', ')}`);
+    return { cost: cost.filter(Boolean).join(' · ') || 'Peşin bedel yok', gain: gain.join(' · ') };
+  };
+  const fullBrief = String(dos.brief || '');
+  const shortBrief = fullBrief.split(/(?<=[.!?])\s+/).slice(0, 2).join(' ');
+
   container.innerHTML = `
     <div class="flex items-start justify-between gap-2 pb-2 border-b ledger-rule shrink-0">
       <div class="flex items-center gap-2 min-w-0">
@@ -3306,25 +3322,29 @@ export function renderLedgerRightDossier(container, dossierId) {
       <button type="button" id="btn-ledger-back-overview" class="text-[10.5px] font-bold text-[#5c4732] hover:text-[#2b2118] bg-[#8b6843]/10 border border-[#8b6843]/25 rounded-md px-2 py-1 shrink-0 cursor-pointer">📊 Nabız</button>
     </div>
 
-    <div class="mt-2.5 p-3 rounded-xl bg-[#fffaf0]/70 border border-[#8b6843]/22 text-xs text-[#3f2e1f] leading-relaxed">
-      ${dos.brief}
-    </div>
+    <p class="mt-2.5 text-xs text-[#2b2118] leading-relaxed"><b>Sorun:</b> ${shortBrief}</p>
+    ${shortBrief !== fullBrief ? `<details class="mt-1 text-[11px] text-[#3f2e1f]"><summary class="cursor-pointer font-bold">Bakanın tam gerekçesi</summary><p class="mt-1 leading-relaxed">${fullBrief}</p></details>` : ''}
 
-    <div class="mt-3 text-[10px] font-extrabold uppercase tracking-wider text-[#6b5035] mb-1.5">Cumhurbaşkanlığı Karar Seçenekleri (İmzalamak için dokun)</div>
+    <div class="mt-3 mb-1.5 text-[11px] font-extrabold text-[#2b2118]">Sizden istenen: birini imzalayın</div>
     <div class="space-y-2">
-      ${dos.options.map((opt, idx) => `
-        <button type="button" data-dossier-opt="${idx}" class="w-full text-left p-3 rounded-xl bg-[#fffaf0]/85 hover:bg-white border border-[#8b6843]/30 hover:border-[#92400e] shadow-xs transition cursor-pointer group">
+      ${dos.options.map((opt, idx) => {
+        const sum = summarize(opt);
+        return `
+        <div class="p-2.5 rounded-xl bg-[#fffaf0]/85 border border-[#8b6843]/30">
           <div class="flex items-start justify-between gap-2">
-            <div class="text-xs sm:text-[13px] font-extrabold text-[#2b2118] group-hover:text-[#92400e] leading-snug">${opt.title}</div>
-            <span class="text-[10px] font-mono-num font-extrabold px-2 py-0.5 rounded-full bg-amber-900/12 text-amber-950 shrink-0">${opt.spCost > 0 ? opt.spCost + ' SP' : 'Ücretsiz'}</span>
+            <div class="text-[13px] font-extrabold text-[#2b2118] leading-snug">${opt.title}</div>
+            <button type="button" data-dossier-opt="${idx}" class="shrink-0 px-3 py-1.5 rounded-lg bg-[#343B30] text-[#E8DDC5] text-xs font-bold cursor-pointer">İmzala</button>
           </div>
-          <p class="text-[11px] text-[#5c4732] mt-1 leading-snug">${opt.desc}</p>
-          <div class="flex flex-wrap gap-1 mt-2 text-[10px]">
-            ${renderOptBadges(opt)}
-          </div>
-        </button>
-        ${renderOptSliders(opt, idx)}
-      `).join('')}
+          <div class="text-[11px] mt-1 text-[#762C32]"><b>Bedel:</b> ${sum.cost}</div>
+          ${sum.gain ? `<div class="text-[11px] text-[#2f4a24]"><b>Kazanç:</b> ${sum.gain}</div>` : ''}
+          <details class="mt-1 text-[11px] text-[#3f2e1f]">
+            <summary class="cursor-pointer font-bold">Ayrıntılar</summary>
+            <p class="my-1 leading-snug">${opt.desc}</p>
+            <div class="flex flex-wrap gap-1 text-[10px]">${renderOptBadges(opt)}</div>
+            ${renderOptSliders(opt, idx)}
+          </details>
+        </div>`;
+      }).join('')}
     </div>
   `;
 
